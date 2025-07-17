@@ -4,19 +4,29 @@
   "description": "Shared UI components for Ecosystem",
   "main": "index.ts",
   "types": "index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./components": "./components/index.ts",
+    "./components/Button": "./components/Button.tsx",
+    "./components/Header": "./components/Header.tsx",
+    "./components/PageContainer": "./components/PageContainer.tsx",
+    "./components/PageContainer2": "./components/PageContainer2.tsx",
+    "./components/ModuleCard": "./components/ModuleCard.tsx",
+    "./styles": "./styles/index.ts"
+  },
   "scripts": {
     "type-check": "tsc --noEmit",
-    "build": "tsc",
+    "build": "echo 'No build needed for TypeScript source'",
     "clean": "rm -rf dist"
   },
   "devDependencies": {
     "typescript": "^5.0.0",
     "@types/node": "^20.0.0",
-    "@types/react": "^18.0.0",
-    "@types/react-dom": "^18.0.0"
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0"
   },
   "peerDependencies": {
-    "react": "^18.0.0",
-    "react-dom": "^18.0.0"
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   }
 } 

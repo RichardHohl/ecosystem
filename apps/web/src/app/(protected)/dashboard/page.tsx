@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "../layout";
-import { supabase } from "@/lib/supabaseClient";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/lib/supabase/supabaseClient";
 import { PageContainer } from "@ecosystem/design-system/components";
 import { useDarkMode } from "@/providers/AppProviders";
 

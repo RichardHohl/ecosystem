@@ -1,3 +1,4 @@
+"use client";
 import Image from "next/image";
 import { PageContainer } from "@ecosystem/design-system/components";
 import { useDarkMode } from "@/providers/AppProviders";

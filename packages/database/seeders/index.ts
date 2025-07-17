@@ -5,7 +5,7 @@ export const seeders = {
 
 export async function seedModules(supabase: any) {
   // Ensure MenuAgora module exists
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from('modules')
     .upsert([
       {
@@ -17,7 +17,7 @@ export async function seedModules(supabase: any) {
 }
 
 export async function seedProducts(supabase: any, clientId: string) {
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from('products')
     .upsert([
       {
@@ -44,7 +44,7 @@ export async function seedProducts(supabase: any, clientId: string) {
 
 export async function seedRoles(supabase: any) {
   // Ensure 'customer' role exists
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from('roles')
     .upsert([
       { name: 'customer' }
@@ -54,7 +54,7 @@ export async function seedRoles(supabase: any) {
 
 export async function seedCustomers(supabase: any, userId: string, clientId: string) {
   // Ensure a customer exists for testing
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from('customers')
     .upsert([
       { id: userId, client_id: clientId }
