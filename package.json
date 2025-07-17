@@ -8,6 +8,7 @@
     "packages/*"
   ],
   "scripts": {
+    "preinstall": "npx only-allow npm",
     "dev": "turbo run dev",
     "build": "turbo run build",
     "start": "turbo run start",
@@ -17,7 +18,8 @@
     "type-check": "turbo run type-check",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "prepare": "is-ci || husky install",
-    "postinstall": "npm run prepare"
+    "postinstall": "npm run prepare",
+    "vercel-build": "npm install --production=false --ignore-scripts && npm run build"
   },
   "devDependencies": {
     "@commitlint/cli": "^18.0.0",
@@ -34,6 +36,7 @@
     "husky": "^8.0.0",
     "is-ci": "^4.1.0",
     "lint-staged": "^15.0.0",
+    "only-allow": "^1.2.1",
     "prettier": "^3.0.0",
     "turbo": "^1.10.0",
     "typescript": "^5.0.0"

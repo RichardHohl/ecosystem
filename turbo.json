@@ -1,5 +1,6 @@
 {
   "$schema": "https://turborepo.org/schema.json",
+  "globalDependencies": ["**/.env.*local"],
   "pipeline": {
     "build": {
       "dependsOn": ["^build"],
@@ -7,15 +8,15 @@
         ".next/**",
         "!.next/cache/**",
         "dist/**",
-        "build/**",
-        "next.config.*"
+        "build/**"
       ],
       "inputs": [
-        "src/**/*.{ts,tsx,js,jsx}",
+        "src/**/*.{ts,tsx,js,jsx,json}",
         "public/**/*",
         "package.json",
         "tsconfig*.json",
-        "next.config.*"
+        "next.config.*",
+        "tailwind.config.*"
       ]
     },
     "lint": {
