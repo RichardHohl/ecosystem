@@ -1,0 +1,16 @@
+{
+  "name": "@ecosystem/database",
+  "version": "1.0.0",
+  "description": "Database types and migrations for Ecosystem",
+  "main": "index.ts",
+  "types": "index.ts",
+  "scripts": {
+    "type-check": "tsc --noEmit",
+    "build": "tsc",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@types/node": "^20.0.0"
+  }
+} 

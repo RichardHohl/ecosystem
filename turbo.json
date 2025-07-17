@@ -1,0 +1,71 @@
+{
+  "$schema": "https://turborepo.org/schema.json",
+  "pipeline": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "dist/**",
+        "build/**",
+        "next.config.*"
+      ],
+      "inputs": [
+        "src/**/*.{ts,tsx,js,jsx}",
+        "public/**/*",
+        "package.json",
+        "tsconfig*.json",
+        "next.config.*"
+      ]
+    },
+    "lint": {
+      "outputs": [],
+      "dependsOn": ["^build"],
+      "inputs": [
+        "src/**/*.{ts,tsx,js,jsx}",
+        "*.{js,jsx,ts,tsx,json}",
+        ".eslintrc*",
+        ".prettier*"
+      ]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "inputs": [
+        "src/**/*.{ts,tsx,js,jsx}",
+        "public/**/*",
+        "*.{js,jsx,ts,tsx,json}",
+        "next.config.*"
+      ]
+    },
+    "test": {
+      "outputs": ["coverage/"],
+      "dependsOn": ["^build"],
+      "inputs": [
+        "src/**/*.{ts,tsx,js,jsx}",
+        "test/**/*.{ts,tsx,js,jsx}",
+        "*.test.{ts,tsx,js,jsx}",
+        "jest.config.*",
+        "tsconfig*.json"
+      ]
+    },
+    "type-check": {
+      "dependsOn": ["^type-check"]
+    },
+    "clean": {
+      "cache": false
+    }
+  },
+  "globalDependencies": [
+    "**/.env.*local",
+    "**/.env"
+  ],
+  "globalEnv": [
+    "NODE_ENV",
+    "CI",
+    "VERCEL_*",
+    "NEXT_PUBLIC_*",
+    "SUPABASE_*",
+    "DATABASE_URL"
+  ]
+}

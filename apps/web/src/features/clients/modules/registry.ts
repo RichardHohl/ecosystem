@@ -1,0 +1,15 @@
+// Module registry for client dashboard
+// Add new modules here as you implement them
+import ProductCatalogModule from './ProductCatalogModule';
+import PortfolioModule from './PortfolioModule';
+import { ManageClientsModule } from './ManageClientsModule';
+import { ManageSellersModule } from './ManageSellersModule';
+
+export const moduleRegistry: Record<string, React.ComponentType<any>> = {
+  'productcatalog': ProductCatalogModule,
+  'portfolio': PortfolioModule,
+  'manageclients': ManageClientsModule,
+  'managesellers': ManageSellersModule,
+};
+
+export { ManageClientsModule, ManageSellersModule }; 

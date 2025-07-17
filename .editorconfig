@@ -1,0 +1,363 @@
+# EditorConfig is awesome: https://EditorConfig.org
+
+# top-most EditorConfig file
+root = true
+
+# Unix-style newlines with a newline ending every file
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# Markdown files
+[*.md]
+trim_trailing_whitespace = false
+
+# JSON files
+[*.json]
+indent_size = 2
+
+# YAML files
+[*.{yml,yaml}]
+indent_size = 2
+
+# Shell scripts
+[*.sh]
+indent_size = 2
+
+# Docker files
+[Dockerfile]
+indent_style = tab
+
+# Makefiles
+[Makefile]
+indent_style = tab
+
+# Batch files
+[*.{cmd,bat}]
+end_of_line = crlf
+
+# Bash files
+[*.bash]
+end_of_line = lf
+
+# PowerShell files
+[*.ps1]
+end_of_line = crlf
+
+# Windows files
+[*.{cmd,ps1}]
+end_of_line = crlf
+
+# Visual Studio files
+[*.{csproj,vcxproj,vcxproj.filters,props,targets}]
+indent_size = 2
+
+# XML files
+[*.{xml,xsd,xslt}]
+indent_size = 2
+
+# HTML files
+[*.{html,htm}]
+indent_size = 2
+
+# CSS/SCSS files
+[*.{css,scss}]
+indent_size = 2
+
+# JavaScript/TypeScript files
+[*.{js,jsx,ts,tsx}]
+indent_size = 2
+
+# GraphQL files
+[*.{graphql,gql}]
+indent_size = 2
+
+# SQL files
+[*.sql]
+indent_size = 2
+
+# Python files
+[*.py]
+indent_size = 4
+
+# Ruby files
+[*.rb]
+indent_size = 2
+
+# Java files
+[*.java]
+indent_size = 4
+
+# C/C++ files
+[*.{c,cpp,h,hpp,cc,hh}]
+indent_size = 2
+
+# Go files
+[*.go]
+indent_style = tab
+
+# Rust files
+[*.rs]
+indent_size = 4
+
+# PHP files
+[*.php]
+indent_size = 4
+
+# Swift files
+[*.swift]
+indent_size = 2
+
+# Kotlin files
+[*.{kt,kts}]
+indent_size = 2
+
+# Scala files
+[*.scala]
+indent_size = 2
+
+# Groovy files
+[*.{groovy,gradle}]
+indent_size = 2
+
+# Lua files
+[*.lua]
+indent_size = 2
+
+# Perl files
+[*.{pl,pm,pod,t,psgi}]
+indent_size = 4
+
+# R files
+[*.{r,R}]
+indent_size = 2
+
+# MATLAB files
+[*.m]
+indent_size = 4
+
+# Julia files
+[*.jl]
+indent_size = 4
+
+# Haskell files
+[*.hs]
+indent_size = 2
+
+# Elixir files
+[*.{ex,exs}]
+indent_size = 2
+
+# Clojure files
+[*.{clj,cljs,cljc,edn}]
+indent_size = 2
+
+# F# files
+[*.{fs,fsx,fsi,fsproj}]
+indent_size = 4
+
+# OCaml files
+[*.{ml,mli,mll,mly}]
+indent_size = 2
+
+# ReasonML files
+[*.{re,rei}]
+indent_size = 2
+
+# Elm files
+[*.elm]
+indent_size = 4
+
+# Purescript files
+[*.purs]
+indent_size = 2
+
+# Idris files
+[*.idr]
+indent_size = 2
+
+# Agda files
+[*.agda]
+indent_size = 2
+
+# Coq files
+[*.v]
+indent_size = 2
+
+# Lean files
+[*.lean]
+indent_size = 2
+
+# Verilog files
+[*.{v,vh,sv,svh}]
+indent_size = 2
+
+# VHDL files
+[*.{vhd,vhdl}]
+indent_size = 2
+
+# SystemVerilog files
+[*.{sv,svh}]
+indent_size = 2
+
+# Assembly files
+[*.{s,S,asm,ASM}]
+indent_size = 8
+
+# Fortran files
+[*.{f,F,f90,F90,f95,F95,f03,F03,f08,F08}]
+indent_size = 2
+
+# TOML files
+[*.toml]
+indent_size = 2
+
+# INI files
+[*.{ini,cfg,conf}]
+indent_style = space
+indent_size = 4
+
+# Git config files
+[.git{attributes,config,ignore,modules}]
+indent_style = tab
+
+# Editor config files
+[.editorconfig]
+indent_style = space
+indent_size = 2
+
+# Docker files
+[docker-compose*.{yml,yaml}]
+indent_size = 2
+
+# Kubernetes files
+[*.{yaml,yml}]
+indent_size = 2
+
+# GitHub Actions workflow files
+[.github/workflows/*.{yml,yaml}]
+indent_size = 2
+
+# GitLab CI files
+[.gitlab-ci.yml]
+indent_size = 2
+
+# CircleCI config files
+[.circleci/config.yml]
+indent_size = 2
+
+# Travis CI config files
+[.travis.yml]
+indent_size = 2
+
+# AppVeyor config files
+[appveyor.yml]
+indent_size = 2
+
+# Azure Pipelines config files
+[azure-pipelines.yml]
+indent_size = 2
+
+# GitHub issue templates
+[.github/ISSUE_TEMPLATE/*.md]
+trim_trailing_whitespace = false
+
+# GitHub pull request templates
+[.github/pull_request_template.md]
+trim_trailing_whitespace = false
+
+# GitHub code of conduct
+[CODE_OF_CONDUCT.md]
+trim_trailing_whitespace = false
+
+# GitHub contributing guidelines
+[CONTRIBUTING.md]
+trim_trailing_whitespace = false
+
+# GitHub security policy
+[SECURITY.md]
+trim_trailing_whitespace = false
+
+# GitHub support files
+[.github/*.md]
+trim_trailing_whitespace = false
+
+# Documentation files
+[docs/**/*.md]
+trim_trailing_whitespace = false
+
+# License files
+[LICENSE*]
+trim_trailing_whitespace = false
+
+# Readme files
+[README*]
+trim_trailing_whitespace = false
+
+# Changelog files
+[CHANGELOG*]
+trim_trailing_whitespace = false
+
+# Version files
+[VERSION*]
+trim_trailing_whitespace = false
+
+# Release notes
+[RELEASE_NOTES*]
+trim_trailing_whitespace = false
+
+# Contributing files
+[CONTRIBUTORS*]
+trim_trailing_whitespace = false
+
+# Authors file
+[AUTHORS*]
+trim_trailing_whitespace = false
+
+# Code of conduct
+[CODE_OF_CONDUCT*]
+trim_trailing_whitespace = false
+
+# Security policy
+[SECURITY*]
+trim_trailing_whitespace = false
+
+# License files
+[LICENSE*]
+trim_trailing_whitespace = false
+
+# Readme files
+[README*]
+trim_trailing_whitespace = false
+
+# Changelog files
+[CHANGELOG*]
+trim_trailing_whitespace = false
+
+# Version files
+[VERSION*]
+trim_trailing_whitespace = false
+
+# Release notes
+[RELEASE_NOTES*]
+trim_trailing_whitespace = false
+
+# Contributing files
+[CONTRIBUTORS*]
+trim_trailing_whitespace = false
+
+# Authors file
+[AUTHORS*]
+trim_trailing_whitespace = false
+
+# Code of conduct
+[CODE_OF_CONDUCT*]
+trim_trailing_whitespace = false
+
+# Security policy
+[SECURITY*]
+trim_trailing_whitespace = false
