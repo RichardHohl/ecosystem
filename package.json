@@ -17,9 +17,8 @@
     "clean": "turbo run clean && rm -rf node_modules",
     "type-check": "turbo run type-check",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
-    "prepare": "is-ci || husky install",
-    "postinstall": "npm run prepare",
-    "vercel-build": "npm install --production=false --ignore-scripts && npm run build"
+    "prepare": "npm install --no-save is-ci husky && is-ci || husky install",
+    "postinstall": "[ -z \"$VERCEL\" ] || exit 0; npm run prepare"
   },
   "devDependencies": {
     "@commitlint/cli": "^18.0.0",
