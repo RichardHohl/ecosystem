@@ -4,7 +4,7 @@ import { supabase } from "@/lib/supabase/supabaseClient";
 import { useRouter } from "next/navigation";
 import { useDarkMode } from "@/providers/AppProviders";
 import { Button } from "@ecosystem/design-system/components";
-import { PageContainer } from "@ecosystem/design-system/components";
+import { PageLayout } from "@ecosystem/design-system/components";
 
 type Client = {
   id: string;
@@ -312,7 +312,7 @@ export default function ManageClientsAdminPage() {
   }
 
   return (
-    <PageContainer darkMode={darkMode}>
+    <PageLayout darkMode={darkMode}>
       <div className="relative z-10 flex flex-col min-h-screen w-full">
         {/* Top Bar (copied from managesellers) */}
         <header
@@ -645,6 +645,6 @@ export default function ManageClientsAdminPage() {
           )}
         </main>
       </div>
-    </PageContainer>
+    </PageLayout>
   );
 } 

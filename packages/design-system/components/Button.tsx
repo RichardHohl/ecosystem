@@ -116,19 +116,19 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           [
             combinedClasses,
             (disabled || loading ? "opacity-60 cursor-not-allowed" : variant === 'default' ? "hover:shadow-md" : ""),
+            variant === 'default' ? 'rounded-[var(--radius-lg)]' : '',
             className,
           ].join(" ")
         }
-        style={{
-          ...(variant === 'default' ? { borderRadius: "var(--radius-lg)" } : {}),
-          ...props.style,
-        }}
         disabled={disabled || loading}
         {...props}
       >
         {loading && variant === 'default' ? (
-          <span className="flex items-center justify-center gap-2">
-            <svg className="animate-spin h-5 w-5" style={{ color: "var(--color-button-text)" }} xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" /></svg>
+          <span className="flex items-center justify-center gap-2 text-[var(--color-button-text)]">
+            <svg className="animate-spin h-5 w-5 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+            </svg>
             Loading...
           </span>
         ) : variant !== 'default' ? (
@@ -145,4 +145,4 @@ Button.displayName = "Button";
 export { Button };
 
 // Shared class for table row dark background
-export const TABLE_ROW_DARK = "bg-[var(--color-login-input-border)]"; 
+export const TABLE_ROW_DARK = "bg-[var(--color-input-border)]"; 

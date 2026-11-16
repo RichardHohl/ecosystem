@@ -3,9 +3,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/supabaseClient";
 import { moduleRegistry } from "@/features/clients/modules/registry";
-import { PageContainer, Button, Header } from "@ecosystem/design-system/components";
+import { Button } from "@ecosystem/design-system/components";
 import { useDarkMode } from "@/providers/AppProviders";
-import { PageContainer2 } from "@ecosystem/design-system/components/PageContainer2";
 import Image from "next/image";
 
 interface Module {
@@ -85,67 +84,74 @@ export default function ClientDashboard() {
   const visibleModules = modules.filter(mod => !hiddenModules.has(mod.id));
 
   return (
-    <>
-      <PageContainer darkMode={darkMode} card={false}>
-        <div className="relative z-10 flex flex-col min-h-screen w-full items-center justify-center">
-          {/* Invisible 2-column, 3-row grid background (rows are 550px for ~15cm) */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 z-0 w-full h-full"
-            style={{ top: 0, left: 0, right: 0, bottom: 0, background: 'transparent', minHeight: '1650px' }}
-          >
-            {/* Vertical line for columns */}
-            <div className="absolute left-1/2 top-0 h-full w-0.5" style={{ background: 'rgba(107,114,128,0.08)', zIndex: 1 }} />
-            {/* Horizontal lines for rows */}
-            <div className="absolute" style={{ top: '550px', left: 0, width: '100%', height: '1px', background: 'rgba(107,114,128,0.08)', zIndex: 1 }} />
-            <div className="absolute" style={{ top: '1100px', left: 0, width: '100%', height: '1px', background: 'rgba(107,114,128,0.08)', zIndex: 1 }} />
-          </div>
-          {/* Top Bar/Header for consistency */}
-          <Header
-            title="Client Dashboard"
-            icon={<Image src="/assets/images/logo.png" alt="Ecosystem Logo" width={80} height={80} priority style={{ objectFit: 'contain', display: 'block', maxHeight: 48, maxWidth: 48 }} />}
-            onLogout={handleLogout}
-            action={
-              hiddenModules.size > 0 ? (
-                <Button
+    <div className={darkMode ? 'dark' : ''}>
+      {/* Top Bar/Header */}
+      <header className="w-full bg-[var(--color-card-bg)] border-b border-[var(--color-input-border)] sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center">
+              <Image 
+                src="/assets/images/logo.png" 
+                alt="Ecosystem Logo" 
+                width={32} 
+                height={32}
+                className="h-8 w-auto"
+                priority
+              />
+              <h1 className="ml-3 text-lg font-semibold text-[var(--color-text-primary)]">Client Dashboard</h1>
+            </div>
+            <div className="flex items-center space-x-3">
+              {hiddenModules.size > 0 && (
+                <button
                   onClick={() => setHiddenModules(new Set())}
-                  className="px-4 py-2 text-sm bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600"
+                  className="px-3 py-1.5 text-sm font-medium rounded-md bg-[var(--color-button-bg)] hover:opacity-90 text-[var(--color-button-text)] border border-[var(--color-button-border)] transition-opacity"
                 >
                   Show Hidden ({hiddenModules.size})
-                </Button>
-              ) : undefined
-            }
-          />
-          
-          {/* Main Content Card */}
-          <PageContainer2 darkMode={darkMode}>
-            {visibleModules.length === 0 ? (
-              <div className="text-center py-8">
-                <h3 className="text-lg font-semibold mb-2">
-                  {modules.length === 0 ? "No modules enabled" : "All modules are hidden"}
-                </h3>
-                <p className="text-gray-600 dark:text-gray-400">
-                  {modules.length === 0 
-                    ? "Your modules will appear here once they are enabled by your administrator."
-                    : "Click 'Show Hidden' in the header to display them again."
-                  }
-                </p>
-              </div>
-            ) : (
-              visibleModules.map((mod) => {
+                </button>
+              )}
+              <button
+                onClick={handleLogout}
+                className="px-3 py-1.5 text-sm font-medium rounded-md bg-[var(--color-button-bg)] hover:opacity-90 text-[var(--color-button-text)] border border-[var(--color-button-border)] transition-opacity"
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="min-h-[calc(100vh-4rem)] bg-[var(--color-background)] py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          {visibleModules.length === 0 ? (
+            <div className="bg-[var(--color-card-bg)] rounded-lg shadow p-6 text-center border border-[var(--color-input-border)]">
+              <h3 className="text-lg font-medium text-[var(--color-text-primary)] mb-2">
+                {modules.length === 0 ? "No modules enabled" : "All modules are hidden"}
+              </h3>
+              <p className="text-[var(--color-text-secondary)]">
+                {modules.length === 0 
+                  ? "Your modules will appear here once they are enabled by your administrator."
+                  : "Click 'Show Hidden' in the header to display them again."
+                }
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-6">
+              {visibleModules.map((mod) => {
                 const ModuleComponent = moduleRegistry[mod.name.toLowerCase()];
                 return ModuleComponent ? (
                   <ModuleComponent 
-                    key={mod.id} 
+                    key={mod.id}
                     module={mod} 
                     onHide={() => handleHideModule(mod.id)}
+                    className="w-full"
                   />
                 ) : null;
-              })
-            )}
-          </PageContainer2>
+              })}
+            </div>
+          )}
         </div>
-      </PageContainer>
-    </>
+      </main>
+    </div>
   );
 } 

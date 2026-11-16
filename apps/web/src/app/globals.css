@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  /* Base theme (light) */
   --color-accent: #7c070d;
   --color-background: #f8fafc;
   --color-card-bg: #f3f4f6;
@@ -13,31 +14,29 @@
   --color-button-hover-bg: #e6e9ef;
   --color-button-border: #e6e9ef;
   --color-error-text: #ef4444;
-  --color-header-bg: #f3f4f6; /* matches card background for light mode */
-  --color-header-text: #2563eb; /* blue-600 for light mode */
+  --color-header-bg: #f3f4f6;
+  --color-header-text: #2563eb;
   --radius-md: 0.5rem;
   --radius-xl: 1rem;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-accent: #520007;
-    --color-background: #050505;
-    --color-card-bg: #252525;
-    --color-input-bg: #3b3b3b;
-    --color-input-border: #232323;
-    --color-input-text: #f3f4f6;
-    --color-input-placeholder: #9ca3af;
-    --color-button-bg: #181818;
-    --color-button-text: #f3f4f6;
-    --color-button-hover-bg: #18181a;
-    --color-button-border: #383838;
-    --color-error-text: #5a1414;
-    --color-header-bg: #353535; /* slightly darker than card for dark mode */
-    --color-header-text: #ff0000; /* blue-400 for dark mode */
-  }
+[data-theme="dark"] {
+  --color-accent: #520007;
+  --color-background: #050505;
+  --color-card-bg: #252525;
+  --color-input-bg: #3b3b3b;
+  --color-input-border: #232323;
+  --color-input-text: #f3f4f6;
+  --color-input-placeholder: #9ca3af;
+  --color-button-bg: #181818;
+  --color-button-text: #f3f4f6;
+  --color-button-hover-bg: #18181a;
+  --color-button-border: #383838;
+  --color-error-text: #5a1414;
+  --color-header-bg: #353535;
+  --color-header-text: #ff0000;
 }
 
 body {
@@ -46,5 +45,7 @@ body {
   margin: 0;
   padding: 0;
   background: var(--color-background);
+  color: var(--color-input-text);
   overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }

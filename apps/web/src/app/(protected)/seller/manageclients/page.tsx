@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/supabaseClient";
 import { useRouter } from "next/navigation";
 import { useDarkMode } from "@/providers/AppProviders";
-import { Button, PageContainer } from "@ecosystem/design-system/components";
+import { Button, PageLayout } from "@ecosystem/design-system/components";
 
 type Client = {
   id: string;
@@ -232,7 +232,7 @@ export default function ManageClientsPage() {
   };
 
   return (
-    <PageContainer darkMode={darkMode}>
+    <PageLayout darkMode={darkMode}>
       <main className="flex-1 flex flex-col items-center px-4 py-10 w-full max-w-4xl mx-auto">
         <div className="flex justify-between items-center w-full mb-6">
           <h1 className="text-2xl font-bold">Manage Clients</h1>
@@ -492,6 +492,6 @@ export default function ManageClientsPage() {
           </div>
         )}
       </main>
-    </PageContainer>
+    </PageLayout>
   );
 } 

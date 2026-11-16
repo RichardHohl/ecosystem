@@ -19,10 +19,11 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (typeof window !== "undefined") {
       localStorage.setItem("darkMode", darkMode ? "true" : "false");
-      document.body.classList.toggle("bg-gray-900", darkMode);
-      document.body.classList.toggle("bg-gray-100", !darkMode);
-      document.body.classList.toggle("text-gray-100", darkMode);
-      document.body.classList.toggle("text-gray-900", !darkMode);
+      if (darkMode) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
     }
   }, [darkMode]);
 

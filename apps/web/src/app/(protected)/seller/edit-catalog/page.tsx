@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase/supabaseClient";
-import { PageContainer } from "@ecosystem/design-system/components";
+import { PageLayout } from "@ecosystem/design-system/components";
 import { useDarkMode } from "@/providers/AppProviders";
 
 function themed(light: any, dark: any, darkMode: boolean) {
@@ -157,7 +157,7 @@ export default function EditCatalogPage() {
   };
 
   return (
-    <PageContainer darkMode={darkMode}>
+    <PageLayout darkMode={darkMode}>
       <div className="w-full max-w-2xl shadow-lg p-8 mb-8 transition-colors duration-300 "
         style={{
           background: themed('#fff', '#23272f', darkMode),
@@ -269,6 +269,6 @@ export default function EditCatalogPage() {
           </div>
         )}
       </div>
-    </PageContainer>
+    </PageLayout>
   );
 } 

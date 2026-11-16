@@ -5,6 +5,5 @@ export const components = {
 
 export * from "./Button";
 export * from "./Header";
-export * from "./PageContainer";
-export * from "./PageContainer2";
+export * from "./PageLayout";
 export * from "./ModuleCard"; 

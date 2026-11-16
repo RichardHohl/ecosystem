@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase/supabaseClient";
 import { useDarkMode } from "@/providers/AppProviders";
 import { Button } from "@ecosystem/design-system/components";
-import { PageContainer } from "@ecosystem/design-system/components";
+import { PageLayout } from "@ecosystem/design-system/components";
 
 function themed(light: any, dark: any, darkMode: boolean) {
   return darkMode ? dark : light;
@@ -20,7 +20,7 @@ export default function SellerDashboard() {
   };
 
   return (
-    <PageContainer darkMode={darkMode}>
+    <PageLayout darkMode={darkMode}>
       <div className="relative z-10 flex flex-col min-h-screen w-full">
         {/* Top Bar */}
         <header className={
@@ -90,6 +90,6 @@ export default function SellerDashboard() {
           </div>
         </main>
       </div>
-    </PageContainer>
+    </PageLayout>
   );
 } 

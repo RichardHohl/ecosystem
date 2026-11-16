@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/supabaseClient";
 import { useRouter } from "next/navigation";
 import { useDarkMode } from "@/providers/AppProviders";
-import { PageContainer, Button } from "@ecosystem/design-system/components";
+import { PageLayout, Button } from "@ecosystem/design-system/components";
 
 export default function ManageSellersPage() {
   const [sellers, setSellers] = useState<any[]>([]);
@@ -78,7 +78,7 @@ export default function ManageSellersPage() {
   };
 
   return (
-    <PageContainer darkMode={darkMode}>
+    <PageLayout darkMode={darkMode}>
       <div className="relative z-10 flex flex-col min-h-screen w-full">
         {/* Top Bar (copied from dashboard) */}
         <header
@@ -296,6 +296,6 @@ export default function ManageSellersPage() {
           )}
         </main>
       </div>
-    </PageContainer>
+    </PageLayout>
   );
 } 

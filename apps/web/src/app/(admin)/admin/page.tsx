@@ -9,6 +9,7 @@ const MODULES = [
   { key: "portfolio", label: "Portfolio" },
   { key: "manageclients", label: "Manage Clients" },
   { key: "managesellers", label: "Manage Sellers" },
+  { key: "notes", label: "Notes" },
 ];
 
 export default function AdminDashboard() {
