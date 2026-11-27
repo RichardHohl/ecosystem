@@ -5,6 +5,7 @@ import PortfolioModule from './PortfolioModule';
 import { ManageClientsModule } from './ManageClientsModule';
 import { ManageSellersModule } from './ManageSellersModule';
 import NotesModule from './NotesModule';
+import VehiclesModule from './VehiclesModule';
 
 export const moduleRegistry: Record<string, React.ComponentType<any>> = {
   'productcatalog': ProductCatalogModule,
@@ -12,6 +13,7 @@ export const moduleRegistry: Record<string, React.ComponentType<any>> = {
   'manageclients': ManageClientsModule,
   'managesellers': ManageSellersModule,
   'notes': NotesModule,
+  'vehicles': VehiclesModule,
 };
 
 export { ManageClientsModule, ManageSellersModule }; 
