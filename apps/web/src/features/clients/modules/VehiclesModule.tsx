@@ -536,7 +536,19 @@ export default function VehiclesModule({ module, onHide, className }: any) {
               </div>
               <div>
                 <label style={labelStyle}>Plate</label>
-                <input style={inputStyle} value={form.plate} onChange={e => setForm(f => ({ ...f, plate: e.target.value.toUpperCase() }))} placeholder="ABC1D23" maxLength={8} />
+                <input
+                  style={inputStyle}
+                  value={form.plate}
+                  onChange={e => setForm(f => ({ ...f, plate: e.target.value.toUpperCase() }))}
+                  onKeyDown={e => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      if (!plateLookupLoading) handlePlateLookup();
+                    }
+                  }}
+                  placeholder="ABC1D23"
+                  maxLength={8}
+                />
               </div>
               <button
                 type="button"
