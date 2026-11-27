@@ -91,6 +91,9 @@ export default function VehiclesModule({ module, onHide, className }: any) {
   const [fipeOptions, setFipeOptions] = useState<{ brands: FipeOption[]; models: FipeOption[]; years: FipeOption[] }>({ brands: [], models: [], years: [] });
   const [fipeLoading, setFipeLoading] = useState<string | null>(null);
   const [plateLookupLoading, setPlateLookupLoading] = useState(false);
+  const [plateInfo, setPlateInfo] = useState<{
+    brand?: string; model?: string; year?: string; color?: string; fuel?: string;
+  } | null>(null);
 
   const [files, setFiles] = useState<{ photo?: File; document?: File; laudo?: File }>({});
   const [debtsResult, setDebtsResult] = useState<{ plate: string; data: any } | null>(null);
@@ -233,15 +236,17 @@ export default function VehiclesModule({ module, onHide, className }: any) {
         code: data.fipePrices?.[0]?.codeFipe || "",
         price: price != null ? String(price) : f.price,
       }));
+      setPlateInfo({
+        brand: data.brand,
+        model: modelName,
+        year: data.year,
+        color: data.color,
+        fuel: data.fuel,
+      });
       setForm(fm => ({
         ...fm,
         name: fm.name || `${data.brand || ""} ${modelName} ${data.year || ""}`.trim(),
       }));
-      // mostra resumo do veículo encontrado
-      setError(null);
-      alert(
-        `Veículo encontrado:\n${data.brand || ""} ${modelName}\nAno: ${data.year || "—"}\nFIPE: ${formatBRL(price)}`
-      );
     } catch (err: any) {
       setError(err.message || "Plate lookup failed — preencha a FIPE manualmente");
     } finally {
@@ -276,9 +281,11 @@ export default function VehiclesModule({ module, onHide, className }: any) {
           client_id: user.id,
           name: form.name || null,
           plate: form.plate || null,
-          brand: fipeOptions.brands.find(b => b.code === fipe.brand)?.name || null,
-          model: fipeOptions.models.find(m => m.code === fipe.model)?.name || null,
-          model_year: fipe.year ? parseInt(fipe.year.match(/\d{4}/)?.[0] || "0") || null : null,
+          brand: fipeOptions.brands.find(b => b.code === fipe.brand)?.name || plateInfo?.brand || null,
+          model: fipeOptions.models.find(m => m.code === fipe.model)?.name || plateInfo?.model || null,
+          model_year:
+            (fipe.year ? parseInt(fipe.year.match(/\d{4}/)?.[0] || "0") : null) ||
+            (plateInfo?.year ? parseInt(plateInfo.year) : null),
           fipe_code: fipe.code || null,
           fipe_price: fipe.price ? parseFloat(fipe.price) : null,
           value: form.value ? parseFloat(form.value) : null,
@@ -306,6 +313,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
 
       setForm({ name: "", plate: "", value: "", expenses: "0", notes: "" });
       setFipe({ type: "carros", brand: "", model: "", year: "", code: "", price: "" });
+      setPlateInfo(null);
       setFiles({});
       setShowForm(false);
       fetchVehicles();
@@ -413,6 +421,15 @@ export default function VehiclesModule({ module, onHide, className }: any) {
                 {plateLookupLoading ? "..." : "FIPE por placa"}
               </button>
             </div>
+
+            {plateInfo && (
+              <div style={{ fontSize: 13, color: "var(--color-text-secondary)", background: "var(--color-input-bg)", border: "1px solid var(--color-input-border)", borderRadius: 8, padding: "8px 12px" }}>
+                Found: <strong>{[plateInfo.brand, plateInfo.model, plateInfo.year].filter(Boolean).join(" · ")}</strong>
+                {plateInfo.color && <span> — {plateInfo.color}</span>}
+                {plateInfo.fuel && <span> — {plateInfo.fuel}</span>}
+                <span style={{ marginLeft: 8, opacity: 0.7 }}>(FIPE fields filled automatically)</span>
+              </div>
+            )}
 
             {/* FIPE manual cascade */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr) auto", gap: 12, alignItems: "end" }}>
