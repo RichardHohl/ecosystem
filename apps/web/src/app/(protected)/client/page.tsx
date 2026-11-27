@@ -110,6 +110,12 @@ export default function ClientDashboard() {
                 </button>
               )}
               <button
+                onClick={() => router.push("/settings")}
+                className="px-3 py-1.5 text-sm font-medium rounded-md bg-[var(--color-button-bg)] hover:opacity-90 text-[var(--color-button-text)] border border-[var(--color-button-border)] transition-opacity"
+              >
+                Settings
+              </button>
+              <button
                 onClick={handleLogout}
                 className="px-3 py-1.5 text-sm font-medium rounded-md bg-[var(--color-button-bg)] hover:opacity-90 text-[var(--color-button-text)] border border-[var(--color-button-border)] transition-opacity"
               >

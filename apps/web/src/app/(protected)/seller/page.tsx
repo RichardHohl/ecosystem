@@ -47,6 +47,12 @@ export default function SellerDashboard() {
             </Button>
             <span className="hidden sm:inline text-sm font-medium opacity-80">Seller</span>
             <Button
+              onClick={() => router.push("/settings")}
+              className="ml-2"
+            >
+              Settings
+            </Button>
+            <Button
               onClick={handleLogout}
               className="ml-2"
             >

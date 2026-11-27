@@ -139,6 +139,20 @@ export default function AdminDashboard() {
                 </Button>
               );
             })}
+            <Button
+              type="button"
+              onClick={() => (window.location.href = "/admin/users")}
+              className="px-4 py-2 font-semibold rounded-full min-w-[100px] bg-[var(--color-button-bg)] text-[var(--color-button-text)] border-2 border-[var(--color-button-border)] hover:shadow-lg transition-all duration-200"
+            >
+              Manage Users
+            </Button>
+            <Button
+              type="button"
+              onClick={() => (window.location.href = "/settings")}
+              className="px-4 py-2 font-semibold rounded-full min-w-[100px] bg-[var(--color-button-bg)] text-[var(--color-button-text)] border-2 border-[var(--color-button-border)] hover:shadow-lg transition-all duration-200"
+            >
+              Settings
+            </Button>
           </div>
         }
       />

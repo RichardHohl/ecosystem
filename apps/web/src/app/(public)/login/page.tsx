@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/supabaseClient";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useDarkMode } from "@/providers/AppProviders";
 import { PageLayout } from "@ecosystem/design-system/components";
 
@@ -56,22 +57,23 @@ export default function LoginPage() {
 
       const { data, error: roleError } = await supabase
         .from('user_roles')
-        .select('role:roles(name)')
-        .eq('user_id', user.id)
-        .maybeSingle();
+        .select('roles(name)')
+        .eq('user_id', user.id);
 
       if (roleError) {
         throw roleError;
       }
 
-      let role: string | undefined;
-      const roleData = data?.role;
-      if (Array.isArray(roleData)) {
-        const firstRole = roleData[0] as { name: string } | undefined;
-        role = firstRole?.name;
-      } else if (roleData && typeof roleData === 'object' && 'name' in roleData) {
-        role = (roleData as { name: string }).name;
-      }
+      const roleNames = (data || [])
+        .map((row: any) => {
+          const r = row.roles;
+          return Array.isArray(r) ? r[0]?.name : r?.name;
+        })
+        .filter((name: unknown): name is string => typeof name === 'string');
+
+      // Usuários podem ter múltiplas roles — a rota segue a de maior prioridade
+      const rolePriority = ['admin', 'seller', 'client', 'customer'];
+      const role = rolePriority.find(r => roleNames.includes(r));
 
       if (!role) {
         throw new Error("No role assigned to this user.");
@@ -143,9 +145,9 @@ export default function LoginPage() {
                 <label htmlFor="password" className="block text-sm font-medium text-[var(--color-text-primary)]">
                   Password
                 </label>
-                <a href="#" className="text-sm text-[var(--color-accent)] hover:opacity-80">
+                <Link href="/forgot-password" className="text-sm text-[var(--color-accent)] hover:opacity-80">
                   Forgot password?
-                </a>
+                </Link>
               </div>
               <input
                 id="password"

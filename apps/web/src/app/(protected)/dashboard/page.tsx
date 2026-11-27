@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/lib/supabase/supabaseClient";
 import { PageLayout } from "@ecosystem/design-system/components";
@@ -32,17 +33,21 @@ export default function DashboardPage() {
         setError(null);
         const { data, error } = await supabase
           .from("user_roles")
-          .select("role:roles(name)")
-          .eq("user_id", user.id)
-          .single<UserRoleResult>();
+          .select("roles(name)")
+          .eq("user_id", user.id);
         setRoleLoading(false);
         if (error) {
           setError("Could not fetch user role");
           setRole(null);
         } else {
-          const roleName = Array.isArray(data?.role)
-            ? (data.role[0] as { name: string })?.name || null
-            : (data?.role as { name: string } | null)?.name || null;
+          const roleNames = (data || [])
+            .map((row: any) => {
+              const r = row.roles;
+              return Array.isArray(r) ? r[0]?.name : r?.name;
+            })
+            .filter((name: unknown): name is string => typeof name === 'string');
+          const rolePriority = ["admin", "seller", "client", "customer"];
+          const roleName = rolePriority.find(r => roleNames.includes(r)) || null;
           setRole(roleName);
           if (roleName) {
             router.replace(`/dashboard/${roleName}`);
@@ -131,6 +136,21 @@ export default function DashboardPage() {
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Analytics</h3>
                 <p className="text-gray-600 dark:text-gray-300">View your performance metrics and insights</p>
               </div>
+            </div>
+
+            <div className="mt-12 flex items-center justify-center gap-6 text-sm">
+              <Link
+                href="/settings"
+                className="text-blue-600 dark:text-blue-400 hover:opacity-80 font-medium"
+              >
+                Account settings
+              </Link>
+              <button
+                onClick={handleLogout}
+                className="text-red-600 dark:text-red-400 hover:opacity-80 font-medium"
+              >
+                Sign out
+              </button>
             </div>
           </div>
         )}
