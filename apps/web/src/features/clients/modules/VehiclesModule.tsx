@@ -112,6 +112,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
     value: "",
     expenses: "0",
     notes: "",
+    photoUrl: "",
   });
   const [fipe, setFipe] = useState({
     type: "carros",
@@ -250,6 +251,23 @@ export default function VehiclesModule({ module, onHide, className }: any) {
     }
   };
 
+  // Busca foto automática via Google Custom Search (se configurado)
+  const fetchVehiclePhoto = async (brand?: string, model?: string, year?: string) => {
+    if (!brand || !model) return;
+    try {
+      const params = new URLSearchParams({ brand, model });
+      if (year) params.set("year", year);
+      const res = await fetch(`/api/vehicle/photo?${params}`);
+      if (!res.ok) return; // 503 = não configurado; 404 = sem resultado — ignora
+      const data = await res.json();
+      if (data.imageUrl) {
+        setForm(fm => ({ ...fm, photoUrl: fm.photoUrl || data.imageUrl }));
+      }
+    } catch {
+      // foto é best-effort — não bloqueia o cadastro
+    }
+  };
+
   // Tenta casar os dados da placa com os códigos do catálogo FIPE
   // e seleciona type/brand/model/year automaticamente
   const autoFillFipeCascade = async (data: any) => {
@@ -312,6 +330,8 @@ export default function VehiclesModule({ module, onHide, className }: any) {
         if (!form.name) {
           setForm(fm => ({ ...fm, name: `${brandName} ${modelName} ${yearDigits}`.trim() }));
         }
+        // Busca foto automática do veículo
+        fetchVehiclePhoto(brandName, modelName, yearDigits);
       }
     } catch {
       // se o casamento falhar, os campos manuais continuam disponíveis
@@ -393,6 +413,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
             (plateInfo?.year ? parseInt(plateInfo.year) : null),
           fipe_code: fipe.code || null,
           fipe_price: fipe.price ? parseFloat(fipe.price) : null,
+          photo_url: files.photo ? null : form.photoUrl || null,
           value: form.value ? parseFloat(form.value) : null,
           expenses: form.expenses ? parseFloat(form.expenses) : 0,
           notes: form.notes || null,
@@ -416,7 +437,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
         if (updErr) throw updErr;
       }
 
-      setForm({ name: "", plate: "", value: "", expenses: "0", notes: "" });
+      setForm({ name: "", plate: "", value: "", expenses: "0", notes: "", photoUrl: "" });
       setFipe({ type: "carros", brand: "", model: "", year: "", code: "", price: "" });
       setPlateInfo(null);
       setFiles({});
@@ -602,6 +623,14 @@ export default function VehiclesModule({ module, onHide, className }: any) {
                     onChange={e => setFiles(f => ({ ...f, [kind]: e.target.files?.[0] }))}
                     style={{ ...inputStyle, padding: "6px", fontSize: 12 }}
                   />
+                  {kind === "photo" && !files.photo && form.photoUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={form.photoUrl}
+                      alt="auto"
+                      style={{ width: "100%", height: 64, objectFit: "cover", borderRadius: 6, marginTop: 6 }}
+                    />
+                  )}
                 </div>
               ))}
             </div>
@@ -640,7 +669,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
                 {v.photo_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={signedUrls[v.photo_url] || ""}
+                    src={v.photo_url.startsWith("http") ? v.photo_url : signedUrls[v.photo_url] || ""}
                     alt={v.name || "vehicle"}
                     style={{ width: 96, height: 64, objectFit: "cover", borderRadius: 8, background: "#0003" }}
                   />
