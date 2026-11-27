@@ -57,6 +57,39 @@ function formatBRL(v?: number | null): string {
   return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
+function normalize(s: string): string {
+  return s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9 ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// Pontuação por sobreposição de tokens (ex.: "SANTANA CG" vs "Santana CS/CD/CG 1.8")
+function matchScore(query: string, candidate: string): number {
+  const qTokens = new Set(normalize(query).split(" ").filter(t => t.length > 1));
+  const cTokens = new Set(normalize(candidate).split(" ").filter(t => t.length > 1));
+  let score = 0;
+  qTokens.forEach(t => { if (cTokens.has(t)) score += t.length; });
+  const nq = normalize(query).replace(/ /g, "");
+  const nc = normalize(candidate).replace(/ /g, "");
+  if (nc.includes(nq)) score += 50;
+  return score;
+}
+
+function bestMatch(options: FipeOption[], query: string): FipeOption | null {
+  if (!query) return null;
+  let best: FipeOption | null = null;
+  let bestScore = 0;
+  for (const opt of options) {
+    const s = matchScore(query, opt.name);
+    if (s > bestScore) { bestScore = s; best = opt; }
+  }
+  return bestScore > 0 ? best : null;
+}
+
 // Normaliza respostas da FIPE v2 (array direto ou {models:[...]}/{years:[...]})
 function toOptions(data: any): FipeOption[] {
   const list = Array.isArray(data) ? data : data?.models || data?.years || data?.brands || [];
@@ -217,6 +250,74 @@ export default function VehiclesModule({ module, onHide, className }: any) {
     }
   };
 
+  // Tenta casar os dados da placa com os códigos do catálogo FIPE
+  // e seleciona type/brand/model/year automaticamente
+  const autoFillFipeCascade = async (data: any) => {
+    try {
+      const brandQuery = data.brand || "";
+      const modelQuery = data.fipePrices?.[0]?.model || data.model || "";
+      const yearQuery = data.year || "";
+      if (!brandQuery || !modelQuery) return;
+
+      // 1. marcas
+      let brands = fipeOptions.brands;
+      if (brands.length === 0) {
+        const res = await fetch("/api/fipe/brands?type=carros");
+        brands = toOptions(await res.json());
+        setFipeOptions(prev => ({ ...prev, brands }));
+      }
+      const brand = bestMatch(brands, brandQuery);
+      if (!brand) return;
+
+      // 2. modelos
+      const modelsRes = await fetch(`/api/fipe/models?type=carros&brand=${brand.code}`);
+      const models = toOptions(await modelsRes.json());
+      setFipeOptions(prev => ({ ...prev, models, years: [] }));
+      const model = bestMatch(models, modelQuery);
+      if (!model) {
+        setFipe(f => ({ ...f, type: "carros", brand: brand.code }));
+        return;
+      }
+
+      // 3. anos
+      const yearsRes = await fetch(`/api/fipe/years?type=carros&brand=${brand.code}&model=${model.code}`);
+      const years = toOptions(await yearsRes.json());
+      setFipeOptions(prev => ({ ...prev, years }));
+
+      const yearDigits = (yearQuery.match(/\d{4}/) || [""])[0];
+      const year = years.find(y => y.name.includes(yearDigits)) || null;
+
+      setFipe(f => ({
+        ...f,
+        type: "carros",
+        brand: brand.code,
+        model: model.code,
+        year: year?.code || "",
+      }));
+
+      // 4. preço pelo código do ano (catálogo oficial)
+      if (year) {
+        const priceRes = await fetch(
+          `/api/fipe/price?type=carros&brand=${brand.code}&model=${model.code}&year=${encodeURIComponent(year.code)}`
+        );
+        const priceData = await priceRes.json();
+        const price = parseFipePrice(priceData?.price);
+        setFipe(f => ({
+          ...f,
+          code: priceData?.codeFipe || f.code,
+          price: price != null ? String(price) : f.price,
+        }));
+        const brandName = brand.name;
+        const modelName = model.name;
+        if (!form.name) {
+          setForm(fm => ({ ...fm, name: `${brandName} ${modelName} ${yearDigits}`.trim() }));
+        }
+      }
+    } catch {
+      // se o casamento falhar, os campos manuais continuam disponíveis
+    }
+  };
+
   const handlePlateLookup = async () => {
     const plate = form.plate.trim().toUpperCase();
     if (!/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(plate.replace(/-/g, ""))) {
@@ -243,6 +344,10 @@ export default function VehiclesModule({ module, onHide, className }: any) {
         color: data.color,
         fuel: data.fuel,
       });
+      // Preenche a cascata FIPE automaticamente (tipo/marca/modelo/ano)
+      setFipeLoading("cascade");
+      await autoFillFipeCascade(data);
+      setFipeLoading(null);
       setForm(fm => ({
         ...fm,
         name: fm.name || `${data.brand || ""} ${modelName} ${data.year || ""}`.trim(),
@@ -434,7 +539,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
             {/* FIPE manual cascade */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr) auto", gap: 12, alignItems: "end" }}>
               <div>
-                <label style={labelStyle}>Type</label>
+                <label style={labelStyle}>Type {fipeLoading === "cascade" && "…"}</label>
                 <select
                   style={inputStyle}
                   value={fipe.type}
