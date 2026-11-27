@@ -225,9 +225,13 @@ export default function ManageClientsAdminPage() {
         return;
       }
       // 2. Delete from Supabase Auth via secure API route
+      const { data: { session } } = await supabase.auth.getSession();
       const res = await fetch("/api/delete-user", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session?.access_token}`,
+        },
         body: JSON.stringify({ userId: clientToDelete.id }),
       });
       const result = await res.json();
@@ -287,9 +291,13 @@ export default function ManageClientsAdminPage() {
     if (!moduleModalClient) return;
     setClientModuleStates((prev) => ({ ...prev, [moduleId]: enabled }));
     try {
+      const { data: { session } } = await supabase.auth.getSession();
       const resp = await fetch('/api/enable-modules', {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session?.access_token}`,
+        },
         body: JSON.stringify({ clientId: moduleModalClient.id, moduleId, enabled }),
       });
       if (!resp.ok) {

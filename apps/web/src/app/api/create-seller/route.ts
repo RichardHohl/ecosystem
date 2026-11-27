@@ -1,16 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
-
-// Replace with your actual seller role UUID
-const SELLER_ROLE_ID = '941bba5a-1e3f-42b5-831d-990721831844';
+import { requireRole, getRoleIdByName } from '@/lib/api/auth';
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireRole(request, ['admin']);
+    if ('error' in auth) return auth.error;
+    const { supabase } = auth;
+
     const body = await request.json();
     const { email, fullName, password, phone, cpf, commissionRate } = body;
 
@@ -64,10 +60,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const sellerRoleId = await getRoleIdByName(supabase, 'seller');
+    if (!sellerRoleId) {
+      await supabase.auth.admin.deleteUser(userId);
+      return NextResponse.json(
+        { error: 'Seller role not found' },
+        { status: 500 }
+      );
+    }
+
     // Insert into user_roles table
     const { error: roleError } = await supabase.from('user_roles').insert({
       user_id: userId,
-      role_id: SELLER_ROLE_ID,
+      role_id: sellerRoleId,
     });
     if (roleError) {
       await supabase.auth.admin.deleteUser(userId);
@@ -88,4 +93,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
-} 
+}

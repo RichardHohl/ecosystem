@@ -1,18 +1,46 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import type { SupabaseClient, User } from '@supabase/supabase-js';
+import { requireRole } from '@/lib/api/auth';
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+async function assertClientAccess(
+  supabase: SupabaseClient,
+  user: User,
+  roles: string[],
+  clientId: string
+): Promise<NextResponse | null> {
+  if (roles.includes('admin')) return null;
+
+  const { data: client, error } = await supabase
+    .from('clients')
+    .select('id')
+    .eq('id', clientId)
+    .eq('seller_id', user.id)
+    .maybeSingle();
+
+  if (error || !client) {
+    return NextResponse.json(
+      { error: 'You do not have access to this client' },
+      { status: 403 }
+    );
+  }
+  return null;
+}
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireRole(request, ['seller', 'admin']);
+    if ('error' in auth) return auth.error;
+    const { user, supabase, roles } = auth;
+
     const body = await request.json();
     const { clientId } = body;
     if (!clientId) {
       return NextResponse.json({ error: 'Missing clientId' }, { status: 400 });
     }
+
+    const accessError = await assertClientAccess(supabase, user, roles, clientId);
+    if (accessError) return accessError;
+
     // Fetch all modules
     const { data: modules, error: modulesError } = await supabase
       .from('modules')
@@ -44,11 +72,19 @@ export async function POST(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   try {
+    const auth = await requireRole(request, ['seller', 'admin']);
+    if ('error' in auth) return auth.error;
+    const { user, supabase, roles } = auth;
+
     const body = await request.json();
     const { clientId, moduleId, enabled } = body;
     if (!clientId || !moduleId || typeof enabled !== 'boolean') {
       return NextResponse.json({ error: 'Missing clientId, moduleId, or enabled' }, { status: 400 });
     }
+
+    const accessError = await assertClientAccess(supabase, user, roles, clientId);
+    if (accessError) return accessError;
+
     // Upsert or update the enabled field for the client-module pair
     const { error } = await supabase
       .from('client_modules')
@@ -62,4 +98,4 @@ export async function PATCH(request: NextRequest) {
   } catch (error) {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
-} 
+}

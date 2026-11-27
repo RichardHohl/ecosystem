@@ -1,22 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+import { requireRole, getRoleIdByName } from '@/lib/api/auth';
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireRole(request, ['seller', 'admin']);
+    if ('error' in auth) return auth.error;
+    const { user, supabase, roles } = auth;
+
     const body = await request.json();
-    const { 
-      email, 
-      fullName, 
-      password, 
-      phone, 
-      cpf, 
+    const {
+      email,
+      fullName,
+      password,
+      phone,
+      cpf,
       businessName,
-      address 
+      address,
     } = body;
 
     // Validate required fields
@@ -27,56 +26,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Get the current seller's ID from the request
-    const authHeader = request.headers.get('authorization');
-    if (!authHeader) {
-      return NextResponse.json(
-        { error: 'No authorization header' },
-        { status: 401 }
-      );
-    }
-
-    // Extract user ID from the auth header (you might need to adjust this based on your auth setup)
-    const token = authHeader.replace('Bearer ', '');
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    
-    if (authError || !user) {
-      return NextResponse.json(
-        { error: 'Invalid authentication' },
-        { status: 401 }
-      );
-    }
-
-    // Verify the user is a seller or admin
-    const { data: userRoles, error: roleError } = await supabase
-      .from('user_roles')
-      .select(`
-        role_id,
-        roles(name)
-      `)
-      .eq('user_id', user.id);
-
-    if (roleError || !userRoles || userRoles.length === 0) {
-      return NextResponse.json(
-        { error: 'User has no roles assigned' },
-        { status: 403 }
-      );
-    }
-
-    // Check if user has seller or admin role
-    const hasValidRole = userRoles.some((userRole: any) => {
-      const roleName = userRole.roles?.name;
-      return roleName === 'seller' || roleName === 'admin';
-    });
-
-    if (!hasValidRole) {
-      return NextResponse.json(
-        { error: 'Only sellers and admins can create clients' },
-        { status: 403 }
-      );
-    }
-
-    // Start transaction - create user in Auth first
+    // Create user in Auth first
     const { data: signUpData, error: signUpError } = await supabase.auth.admin.createUser({
       email,
       password,
@@ -93,7 +43,7 @@ export async function POST(request: NextRequest) {
     const userId = signUpData.user.id;
 
     // Determine seller_id based on user role
-    const isAdmin = userRoles.some((ur: any) => ur.roles?.name === 'admin');
+    const isAdmin = roles.includes('admin');
     const sellerId = isAdmin ? undefined : user.id;
 
     // Insert into users table
@@ -153,10 +103,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const clientRoleId = await getRoleIdByName(supabase, 'client');
+    if (!clientRoleId) {
+      await supabase.auth.admin.deleteUser(userId);
+      return NextResponse.json(
+        { error: 'Client role not found' },
+        { status: 500 }
+      );
+    }
+
     // Insert into user_roles table
     const { error: userRoleError } = await supabase.from('user_roles').insert({
       user_id: userId,
-      role_id: '2f8dfdbf-7f85-40b3-b63f-e234181c486a' // client role
+      role_id: clientRoleId,
     });
 
     if (userRoleError) {
@@ -179,4 +138,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
-} 
+}

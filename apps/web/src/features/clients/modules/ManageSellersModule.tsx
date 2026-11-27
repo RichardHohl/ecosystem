@@ -45,10 +45,14 @@ export function ManageSellersModule({ module, onHide }: ManageSellersModuleProps
     setAddError(null);
     setAddSuccess(null);
     try {
+      const { data: { session } } = await supabase.auth.getSession();
       const response = await fetch("/api/create-seller", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newSeller),
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session?.access_token}`,
+        },
+        body: JSON.stringify({ ...newSeller, fullName: newSeller.name }),
       });
       const result = await response.json();
       if (!response.ok) {
