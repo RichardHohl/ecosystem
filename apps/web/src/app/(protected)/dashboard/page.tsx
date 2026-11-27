@@ -50,7 +50,13 @@ export default function DashboardPage() {
           const roleName = rolePriority.find(r => roleNames.includes(r)) || null;
           setRole(roleName);
           if (roleName) {
-            router.replace(`/dashboard/${roleName}`);
+            const roleRoutes: Record<string, string> = {
+              admin: "/admin",
+              seller: "/seller",
+              client: "/client",
+              customer: "/dashboard",
+            };
+            router.replace(roleRoutes[roleName] || "/dashboard");
           }
         }
       }
