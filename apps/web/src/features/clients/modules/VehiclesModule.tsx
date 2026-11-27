@@ -325,14 +325,15 @@ export default function VehiclesModule({ module, onHide, className }: any) {
           code: priceData?.codeFipe || f.code,
           price: price != null ? String(price) : f.price,
         }));
-        const brandName = brand.name;
-        const modelName = model.name;
-        if (!form.name) {
-          setForm(fm => ({ ...fm, name: `${brandName} ${modelName} ${yearDigits}`.trim() }));
-        }
-        // Busca foto automática do veículo
-        fetchVehiclePhoto(brandName, modelName, yearDigits);
       }
+
+      const brandName = brand.name;
+      const modelName = model.name;
+      if (!form.name) {
+        setForm(fm => ({ ...fm, name: `${brandName} ${modelName} ${yearDigits}`.trim() }));
+      }
+      // Busca foto automática do veículo (best-effort)
+      fetchVehiclePhoto(brandName, modelName, yearDigits);
     } catch {
       // se o casamento falhar, os campos manuais continuam disponíveis
     }
