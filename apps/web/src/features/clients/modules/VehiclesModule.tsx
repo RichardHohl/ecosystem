@@ -795,7 +795,13 @@ export default function VehiclesModule({ module, onHide, className }: any) {
                       {v.plate && <span style={{ marginLeft: 8, fontSize: 12, fontWeight: 400, color: "var(--color-text-secondary)" }}>{v.plate}</span>}
                     </div>
                     <div style={{ fontWeight: 600, color: "var(--color-input-text)" }}>
-                      {formatBRL(v.value)}
+                      {vehicleMargin(v) != null ? (
+                        <span title="FIPE price − purchase value − expenses" style={{ color: vehicleMargin(v)! >= 0 ? "#38a169" : "#e53e3e" }}>
+                          {formatBRL(vehicleMargin(v))}
+                        </span>
+                      ) : (
+                        formatBRL(v.value)
+                      )}
                     </div>
                   </div>
                   <div style={{ fontSize: 13, color: "var(--color-text-secondary)", marginTop: 4 }}>
@@ -803,14 +809,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
                   </div>
                   <div style={{ fontSize: 13, marginTop: 6, display: "flex", gap: 16, flexWrap: "wrap" }}>
                     <span>FIPE: <strong>{formatBRL(v.fipe_price)}</strong></span>
-                    {vehicleMargin(v) != null && (
-                      <span title="FIPE price − purchase value − expenses">
-                        Margin:{" "}
-                        <strong style={{ color: vehicleMargin(v)! >= 0 ? "#38a169" : "#e53e3e" }}>
-                          {formatBRL(vehicleMargin(v))}
-                        </strong>
-                      </span>
-                    )}
+                    <span>Paid: <strong>{formatBRL(v.value)}</strong></span>
                     {v.fipe_code && <span style={{ color: "var(--color-text-secondary)" }}>Code {v.fipe_code}</span>}
                   </div>
                   <div style={{ display: "flex", gap: 10, marginTop: 8, fontSize: 12, flexWrap: "wrap" }}>
