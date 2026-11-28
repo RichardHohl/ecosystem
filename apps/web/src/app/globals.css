@@ -91,12 +91,16 @@ html.device-mobile .vehicle-card .vehicle-actions > * {
   flex: 1;
 }
 
-/* ModuleCard: remove a borda no mobile (o fundo já separa visualmente) */
+/* ModuleCard + cards internos: remove bordas no mobile */
 @media (max-width: 640px) {
-  .module-card {
+  .module-card,
+  .vehicle-card,
+  .vehicle-form {
     border: none !important;
   }
 }
-html.device-mobile .module-card {
+html.device-mobile .module-card,
+html.device-mobile .vehicle-card,
+html.device-mobile .vehicle-form {
   border: none !important;
 }

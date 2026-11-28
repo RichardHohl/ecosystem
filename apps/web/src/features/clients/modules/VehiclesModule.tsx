@@ -619,6 +619,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
         {showForm && (
           <form
             onSubmit={handleSubmit}
+            className="vehicle-form"
             style={{
               border: "1px solid var(--color-input-border)",
               borderRadius: 12,
