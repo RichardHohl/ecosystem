@@ -588,7 +588,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
 
   return (
     <ModuleCard title="Manage Vehicles" description="Register vehicle purchases, FIPE data and documents">
-      <div style={{ padding: "0 24px 24px" }}>
+      <div style={{ padding: "0 clamp(8px, 3vw, 24px) clamp(8px, 3vw, 24px)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
           <span style={{ color: "var(--color-text-secondary)", fontSize: 13 }}>
             {vehicles.length} vehicle{vehicles.length !== 1 ? "s" : ""}
