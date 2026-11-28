@@ -90,3 +90,13 @@ html.device-mobile .vehicle-card .vehicle-actions {
 html.device-mobile .vehicle-card .vehicle-actions > * {
   flex: 1;
 }
+
+/* ModuleCard: remove a borda no mobile (o fundo já separa visualmente) */
+@media (max-width: 640px) {
+  .module-card {
+    border: none !important;
+  }
+}
+html.device-mobile .module-card {
+  border: none !important;
+}

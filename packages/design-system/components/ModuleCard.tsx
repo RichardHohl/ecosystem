@@ -33,7 +33,7 @@ export function ModuleCard({
   const [minimized, setMinimized] = useState(defaultMinimized);
   
   return (
-    <div className={`bg-[var(--color-card-bg)] rounded-lg shadow-sm border border-[var(--color-input-border)] overflow-hidden ${className}`}>
+    <div className={`module-card bg-[var(--color-card-bg)] rounded-lg shadow-sm border border-[var(--color-input-border)] overflow-hidden ${className}`}>
       {/* Header */}
       <div className="px-4 py-3 sm:px-6 border-b border-[var(--color-input-border)] flex justify-between items-center">
         <div className="min-w-0">
