@@ -105,6 +105,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const [form, setForm] = useState({
     name: "",
@@ -159,8 +160,10 @@ export default function VehiclesModule({ module, onHide, className }: any) {
     } else {
       const list = data || [];
       setVehicles(list);
-      // Gera URLs assinadas para as fotos (bucket privado)
-      const paths = list.map(v => v.photo_url).filter(Boolean) as string[];
+      // Gera URLs assinadas para os arquivos (bucket privado)
+      const paths = list
+        .flatMap(v => [v.photo_url, v.document_url, v.laudo_url])
+        .filter(Boolean) as string[];
       if (paths.length > 0) {
         const { data: signed } = await supabase.storage
           .from("vehicles")
@@ -370,6 +373,31 @@ export default function VehiclesModule({ module, onHide, className }: any) {
     return path;
   };
 
+  const resetForm = () => {
+    setEditingId(null);
+    setForm({ name: "", plate: "", value: "", expenses: "0", notes: "" });
+    setFipe({ type: "carros", brand: "", model: "", year: "", code: "", price: "" });
+    setPlateInfo(null);
+    setFiles({});
+    setShowForm(false);
+  };
+
+  const openEdit = (v: Vehicle) => {
+    setEditingId(v.id);
+    setForm({
+      name: v.name || "",
+      plate: v.plate || "",
+      value: v.value != null ? String(v.value) : "",
+      expenses: v.expenses != null ? String(v.expenses) : "0",
+      notes: v.notes || "",
+    });
+    setFipe({ type: "carros", brand: "", model: "", year: "", code: "", price: "" });
+    setPlateInfo(null);
+    setFiles({});
+    setShowForm(true);
+    if (fipeOptions.brands.length === 0) loadBrands("carros");
+  };
+
   // ---------- CRUD ----------
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -382,47 +410,57 @@ export default function VehiclesModule({ module, onHide, className }: any) {
       return;
     }
     try {
-      const { data: inserted, error: insertError } = await supabase
-        .from("vehicles")
-        .insert({
-          client_id: user.id,
-          name: form.name || null,
-          plate: form.plate || null,
-          brand: fipeOptions.brands.find(b => b.code === fipe.brand)?.name || plateInfo?.brand || null,
-          model: fipeOptions.models.find(m => m.code === fipe.model)?.name || plateInfo?.model || null,
-          model_year:
-            (fipe.year ? parseInt(fipe.year.match(/\d{4}/)?.[0] || "0") : null) ||
-            (plateInfo?.year ? parseInt(plateInfo.year) : null),
-          fipe_code: fipe.code || null,
-          fipe_price: fipe.price ? parseFloat(fipe.price) : null,
-          value: form.value ? parseFloat(form.value) : null,
-          expenses: form.expenses ? parseFloat(form.expenses) : 0,
-          notes: form.notes || null,
-        })
-        .select()
-        .single();
-      if (insertError) throw insertError;
+      const basePayload = {
+        name: form.name || null,
+        plate: form.plate || null,
+        value: form.value ? parseFloat(form.value) : null,
+        expenses: form.expenses ? parseFloat(form.expenses) : 0,
+        notes: form.notes || null,
+      };
+      // Campos FIPE só são gravados se marca+modelo foram selecionados —
+      // na edição, deixar vazio preserva os valores existentes.
+      const fipePayload =
+        fipe.brand && fipe.model
+          ? {
+              brand: fipeOptions.brands.find(b => b.code === fipe.brand)?.name || plateInfo?.brand || null,
+              model: fipeOptions.models.find(m => m.code === fipe.model)?.name || plateInfo?.model || null,
+              model_year:
+                (fipe.year ? parseInt(fipe.year.match(/\d{4}/)?.[0] || "0") : null) ||
+                (plateInfo?.year ? parseInt(plateInfo.year) : null),
+              fipe_code: fipe.code || null,
+              fipe_price: fipe.price ? parseFloat(fipe.price) : null,
+            }
+          : {};
 
-      // Upload dos arquivos (se houver)
-      const updates: Record<string, string> = {};
-      for (const [kind, file] of Object.entries(files)) {
-        if (!file) continue;
-        const path = await uploadVehicleFile(user.id, inserted.id, kind, file);
-        updates[`${kind}_url`] = path;
-      }
-      if (Object.keys(updates).length > 0) {
+      let vehicleId = editingId;
+      if (editingId) {
         const { error: updErr } = await supabase
           .from("vehicles")
-          .update(updates)
-          .eq("id", inserted.id);
+          .update({ ...basePayload, ...fipePayload })
+          .eq("id", editingId);
         if (updErr) throw updErr;
+      } else {
+        const { data: inserted, error: insertError } = await supabase
+          .from("vehicles")
+          .insert({ client_id: user.id, ...basePayload, ...fipePayload })
+          .select()
+          .single();
+        if (insertError) throw insertError;
+        vehicleId = inserted.id;
       }
 
-      setForm({ name: "", plate: "", value: "", expenses: "0", notes: "" });
-      setFipe({ type: "carros", brand: "", model: "", year: "", code: "", price: "" });
-      setPlateInfo(null);
-      setFiles({});
-      setShowForm(false);
+      // Upload dos arquivos (se houver) — substitui o arquivo anterior do mesmo tipo
+      for (const [kind, file] of Object.entries(files)) {
+        if (!file || !vehicleId) continue;
+        const path = await uploadVehicleFile(user.id, vehicleId, kind, file);
+        const { error: fileErr } = await supabase
+          .from("vehicles")
+          .update({ [`${kind}_url`]: path })
+          .eq("id", vehicleId);
+        if (fileErr) throw fileErr;
+      }
+
+      resetForm();
       fetchVehicles();
     } catch (err: any) {
       setError(err.message || "Failed to save vehicle");
@@ -463,7 +501,23 @@ export default function VehiclesModule({ module, onHide, className }: any) {
     }
   };
 
+  const handleDownload = async (v: Vehicle, kind: "photo" | "document" | "laudo") => {
+    const path = v[`${kind}_url`];
+    if (!path) return;
+    const { data, error: signErr } = await supabase.storage
+      .from("vehicles")
+      .createSignedUrl(path, 300);
+    if (signErr || !data?.signedUrl) {
+      setError("Could not generate download link");
+      return;
+    }
+    window.open(data.signedUrl, "_blank");
+  };
+
+  const editingVehicle = vehicles.find(v => v.id === editingId);
+
   const openForm = () => {
+    resetForm();
     setShowForm(true);
     if (fipeOptions.brands.length === 0) loadBrands(fipe.type);
   };
@@ -510,6 +564,11 @@ export default function VehiclesModule({ module, onHide, className }: any) {
               gap: 12,
             }}
           >
+            {editingId && (
+              <div style={{ fontSize: 12, color: "var(--color-text-secondary)", background: "var(--color-input-bg)", border: "1px solid var(--color-input-border)", borderRadius: 8, padding: "8px 12px" }}>
+                Editing vehicle — leave FIPE fields empty to keep current values; attach new files to replace existing ones.
+              </div>
+            )}
             <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr auto", gap: 12, alignItems: "end" }}>
               <div>
                 <label style={labelStyle}>Vehicle name / nickname</label>
@@ -616,16 +675,21 @@ export default function VehiclesModule({ module, onHide, className }: any) {
                     onChange={e => setFiles(f => ({ ...f, [kind]: e.target.files?.[0] }))}
                     style={{ ...inputStyle, padding: "6px", fontSize: 12 }}
                   />
+                  {editingVehicle && (editingVehicle as any)[`${kind}_url`] && (
+                    <div style={{ fontSize: 11, color: "var(--color-text-secondary)", marginTop: 4, wordBreak: "break-all" }}>
+                      Current: {(editingVehicle as any)[`${kind}_url`].split("/").pop()}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
 
             <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-              <button type="button" onClick={() => setShowForm(false)} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid var(--color-input-border)", background: "transparent", color: "var(--color-text-primary)", cursor: "pointer" }}>
+              <button type="button" onClick={resetForm} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid var(--color-input-border)", background: "transparent", color: "var(--color-text-primary)", cursor: "pointer" }}>
                 Cancel
               </button>
               <button type="submit" disabled={saving} style={{ padding: "8px 16px", borderRadius: 8, border: "none", background: "var(--color-accent)", color: "#fff", fontWeight: 600, cursor: "pointer", opacity: saving ? 0.6 : 1 }}>
-                {saving ? "Saving..." : "Save vehicle"}
+                {saving ? "Saving..." : editingId ? "Update vehicle" : "Save vehicle"}
               </button>
             </div>
           </form>
@@ -681,14 +745,35 @@ export default function VehiclesModule({ module, onHide, className }: any) {
                     <span>Expenses: <strong>{formatBRL(v.expenses)}</strong></span>
                     {v.fipe_code && <span style={{ color: "var(--color-text-secondary)" }}>Code {v.fipe_code}</span>}
                   </div>
-                  <div style={{ display: "flex", gap: 14, marginTop: 8, fontSize: 12 }}>
-                    {v.photo_url && <span style={{ color: "var(--color-accent)" }}>📷 photo</span>}
-                    {v.document_url && <span style={{ color: "var(--color-accent)" }}>📄 document</span>}
-                    {v.laudo_url && <span style={{ color: "var(--color-accent)" }}>⚖️ laudo</span>}
+                  <div style={{ display: "flex", gap: 10, marginTop: 8, fontSize: 12, flexWrap: "wrap" }}>
+                    {([
+                      ["photo", "📷 photo"],
+                      ["document", "📄 document"],
+                      ["laudo", "⚖️ laudo"],
+                    ] as const).map(([kind, label]) =>
+                      (v as any)[`${kind}_url`] ? (
+                        <button
+                          key={kind}
+                          type="button"
+                          onClick={() => handleDownload(v, kind)}
+                          title={`Download ${kind}`}
+                          style={{ background: "none", border: "none", padding: 0, color: "var(--color-accent)", cursor: "pointer", fontSize: 12, textDecoration: "underline" }}
+                        >
+                          {label}
+                        </button>
+                      ) : null
+                    )}
                     {v.notes && <span style={{ color: "var(--color-text-secondary)" }}>{v.notes}</span>}
                   </div>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 6, flexShrink: 0 }}>
+                  <button
+                    type="button"
+                    onClick={() => openEdit(v)}
+                    style={{ padding: "6px 10px", borderRadius: 8, border: "1px solid var(--color-input-border)", background: "transparent", color: "var(--color-text-primary)", fontSize: 12, cursor: "pointer" }}
+                  >
+                    Edit
+                  </button>
                   {v.plate && (
                     <button
                       type="button"
