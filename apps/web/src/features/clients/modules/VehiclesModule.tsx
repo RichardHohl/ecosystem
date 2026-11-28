@@ -61,6 +61,13 @@ function parseFipePrice(price?: string): number | null {
   return Number.isNaN(n) ? null : n;
 }
 
+// Margem estimada: preço FIPE − valor pago − total de despesas itemizadas
+function vehicleMargin(v: Vehicle): number | null {
+  if (v.fipe_price == null || v.value == null) return null;
+  const expenses = (v.vehicle_expenses || []).reduce((s, i) => s + (Number(i.amount) || 0), 0);
+  return v.fipe_price - v.value - expenses;
+}
+
 function formatBRL(v?: number | null): string {
   if (v == null) return "—";
   return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -796,6 +803,14 @@ export default function VehiclesModule({ module, onHide, className }: any) {
                   </div>
                   <div style={{ fontSize: 13, marginTop: 6, display: "flex", gap: 16, flexWrap: "wrap" }}>
                     <span>FIPE: <strong>{formatBRL(v.fipe_price)}</strong></span>
+                    {vehicleMargin(v) != null && (
+                      <span title="FIPE price − purchase value − expenses">
+                        Margin:{" "}
+                        <strong style={{ color: vehicleMargin(v)! >= 0 ? "#38a169" : "#e53e3e" }}>
+                          {formatBRL(vehicleMargin(v))}
+                        </strong>
+                      </span>
+                    )}
                     {v.fipe_code && <span style={{ color: "var(--color-text-secondary)" }}>Code {v.fipe_code}</span>}
                   </div>
                   <div style={{ display: "flex", gap: 10, marginTop: 8, fontSize: 12, flexWrap: "wrap" }}>
