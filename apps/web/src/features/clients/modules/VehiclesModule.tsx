@@ -128,7 +128,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
     name: "",
     plate: "",
     value: "",
-    expenses: "0",
+    expenses: "",
     notes: "",
   });
   const [fipe, setFipe] = useState({
@@ -396,7 +396,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
   const resetForm = () => {
     setEditingId(null);
     setFormStep("plate");
-    setForm({ name: "", plate: "", value: "", expenses: "0", notes: "" });
+    setForm({ name: "", plate: "", value: "", expenses: "", notes: "" });
     setFipe({ type: "carros", brand: "", model: "", year: "", code: "", price: "" });
     setPlateInfo(null);
     setFiles({});
@@ -409,7 +409,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
       name: v.name || "",
       plate: v.plate || "",
       value: v.value != null ? String(v.value) : "",
-      expenses: v.expenses != null ? String(v.expenses) : "0",
+      expenses: v.expenses != null && v.expenses !== 0 ? String(v.expenses) : "",
       notes: v.notes || "",
     });
     setFipe({ type: "carros", brand: "", model: "", year: "", code: "", price: "" });
