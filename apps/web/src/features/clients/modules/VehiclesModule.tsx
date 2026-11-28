@@ -767,12 +767,18 @@ export default function VehiclesModule({ module, onHide, className }: any) {
             {(editingId || formStep === "files") && (
             <>
             {!editingId && (
+              <div>
+                <label style={labelStyle}>FIPE price</label>
+                <input style={inputStyle} value={fipe.price ? formatBRL(parseFloat(fipe.price)) : "—"} readOnly placeholder="Auto" />
+              </div>
+            )}
+            {!editingId && (
               <div style={{ fontSize: 12, color: "var(--color-text-secondary)" }}>
                 Vehicle found via FIPE — fill in the values and attach the photos (all optional, you can save without them).
               </div>
             )}
             {!editingId && (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                 <div>
                   <label style={labelStyle}>Purchase value (R$)</label>
                   <input style={inputStyle} type="number" step="0.01" value={form.value} onChange={e => setForm(f => ({ ...f, value: e.target.value }))} placeholder="0,00" />
@@ -780,10 +786,6 @@ export default function VehiclesModule({ module, onHide, className }: any) {
                 <div>
                   <label style={labelStyle}>Initial expenses (R$)</label>
                   <input style={inputStyle} type="number" step="0.01" value={form.expenses} onChange={e => setForm(f => ({ ...f, expenses: e.target.value }))} placeholder="0,00" />
-                </div>
-                <div>
-                  <label style={labelStyle}>FIPE price</label>
-                  <input style={inputStyle} value={fipe.price ? formatBRL(parseFloat(fipe.price)) : "—"} readOnly placeholder="Auto" />
                 </div>
               </div>
             )}
