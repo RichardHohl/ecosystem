@@ -313,7 +313,7 @@ export default function PortfolioModule({ module, onHide }: PortfolioModuleProps
         </div>
       </div>
 
-      <form style={{ marginBottom: 24, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }} onSubmit={handleFormSubmit}>
+      <form style={{ marginBottom: 24, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }} onSubmit={handleFormSubmit}>
         <input name="title" style={{ background: 'var(--color-input-bg)', border: '1px solid var(--color-input-border)', color: 'var(--color-input-text)', borderRadius: 8, padding: 8, fontSize: 15, outline: 'none' }} placeholder="Title" value={form.title || ''} onChange={handleFormChange} required />
         <input type="file" accept="image/*,video/*" onChange={handleFileChange} style={{ gridColumn: '1/3' }} />
         {form.image_url && <img src={form.image_url} alt="Preview" style={{ maxWidth: 120, maxHeight: 80, borderRadius: 8, marginBottom: 8 }} />}
@@ -344,10 +344,10 @@ export default function PortfolioModule({ module, onHide }: PortfolioModuleProps
       ) : (
         <div className="grid gap-4">
           {items.map(item => (
-            <div key={item.id} className="flex flex-wrap gap-4 items-start bg-[var(--color-input-bg)] p-4 rounded-lg border border-[var(--color-input-border)]">
+            <div key={item.id} className="flex gap-4 items-start bg-[var(--color-input-bg)] p-4 rounded-lg border border-[var(--color-input-border)]">
               {item.image_url && <img src={item.image_url} alt={item.title} style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 8 }} />}
               {item.video_url && <video src={item.video_url} controls style={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 8 }} />}
-              <div className="flex-1 min-w-0">
+              <div className="flex-1">
                 <div className="flex items-center gap-2">
                   <h4 className="font-semibold text-md">{item.title}</h4>
                   {item.public ? (
@@ -358,7 +358,7 @@ export default function PortfolioModule({ module, onHide }: PortfolioModuleProps
                   {item.link && <a href={item.link} target="_blank" rel="noopener noreferrer" className="text-blue-500 underline text-xs">Visit</a>}
                 </div>
                 <p className="text-sm opacity-80 mb-1">{item.description}</p>
-                <div className="grid grid-cols-2 gap-2 mt-2">
+                <div className="flex gap-2 mt-2">
                   <button type="button" style={{ background: 'var(--color-accent)', color: '#fff', border: '1px solid var(--color-accent)', borderRadius: 8, minWidth: 60, fontSize: 14 }} onClick={() => handleEdit(item)} className="w-full">Edit</button>
                   <button type="button" style={{ background: 'var(--color-accent)', color: '#fff', border: '1px solid var(--color-accent)', borderRadius: 8, minWidth: 60, fontSize: 14 }} onClick={() => handleDelete(item.id)} className="w-full">Delete</button>
                 </div>

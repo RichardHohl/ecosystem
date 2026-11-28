@@ -324,7 +324,7 @@ export default function ManageClientsAdminPage() {
       <div className="relative z-10 flex flex-col min-h-screen w-full">
         {/* Top Bar (copied from managesellers) */}
         <header
-          className="w-full flex items-center justify-between flex-wrap gap-y-2 px-4 sm:px-6 py-4 shadow-md z-10"
+          className="w-full flex items-center justify-between px-6 py-4 shadow-md z-10"
           style={{
             background: themed('rgba(255,255,255,0.8)', 'rgba(10,10,10,0.95)'),
             borderBottom: themed('1px solid #e5e7eb', '1px solid #374151'),
@@ -335,7 +335,7 @@ export default function ManageClientsAdminPage() {
             <span className="text-2xl">🧩</span>
             <span className="font-bold text-lg tracking-tight text-blue-600 dark:text-blue-400">Modular Platform</span>
           </div>
-          <div className="flex items-center gap-2 sm:gap-4 flex-wrap justify-end">
+          <div className="flex items-center gap-4">
             <Button
               type="button"
               aria-label="Toggle dark mode"
@@ -400,7 +400,7 @@ export default function ManageClientsAdminPage() {
           )}
           {/* Add Client Modal */}
           {showAddModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
               <div className={
                 `rounded-xl p-8 shadow-2xl w-full max-w-md transition-colors duration-300 bg-[var(--color-login-input-bg)] border border-[var(--color-login-input-border)] text-[var(--color-login-input-text)]`
               }>
@@ -494,7 +494,7 @@ export default function ManageClientsAdminPage() {
           )}
           {/* Add Address Modal */}
           {showAddressModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
               <div className={
                 `rounded-xl p-8 shadow-2xl w-full max-w-md transition-colors duration-300 bg-[var(--color-login-input-bg)] border border-[var(--color-login-input-border)] text-[var(--color-login-input-text)]`
               }>
@@ -590,7 +590,7 @@ export default function ManageClientsAdminPage() {
           )}
           {/* Delete Confirmation Modal */}
           {showDeleteModal && clientToDelete && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
               <div className={
                 `rounded-xl p-8 shadow-2xl w-full max-w-md transition-colors duration-300 bg-[var(--color-login-input-bg)] border border-[var(--color-login-input-border)] text-[var(--color-login-input-text)]`
               }>
@@ -619,7 +619,7 @@ export default function ManageClientsAdminPage() {
           )}
           {/* Module Management Modal */}
           {showModuleModal && moduleModalClient && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
               <div className={`rounded-xl p-8 shadow-2xl w-full max-w-md transition-colors duration-300 bg-[var(--color-login-input-bg)] border border-[var(--color-login-input-border)] text-[var(--color-login-input-text)]`}>
                 <h2 className="text-xl font-bold mb-4">Manage Modules for {moduleModalClient.email}</h2>
                 {modulesLoading ? (

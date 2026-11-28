@@ -103,7 +103,7 @@ export default function AdminDashboard() {
         title="Admin Dashboard"
         onLogout={handleLogout}
         action={
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
             {MODULES.map(({ key, label }) => {
               const isOn = !!enabled[key];
               return (

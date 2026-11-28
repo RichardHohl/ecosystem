@@ -98,7 +98,6 @@ export function ManageSellersModule({ module, onHide }: ManageSellersModuleProps
           onClick={() => setShowAddModal(true)}
         >Add Seller</Button>
       </div>
-      <div className="overflow-x-auto w-full">
       <table className="w-full text-left">
         <thead>
           <tr>
@@ -134,9 +133,8 @@ export function ManageSellersModule({ module, onHide }: ManageSellersModuleProps
           ))}
         </tbody>
       </table>
-      </div>
       {showAddModal && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 p-4 p-4">
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
           {/* Purple glow behind modal */}
           <div
             style={{

@@ -75,8 +75,8 @@ export default function NotesModule({ module, onHide, className }: NotesModulePr
 
   return (
     <ModuleCard title="Notes">
-      <div style={{ padding: '0 clamp(8px, 3vw, 24px)' }}>
-        <form onSubmit={handleSubmit} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginBottom: 24, alignItems: 'end' }}>
+      <div style={{ padding: '0 24px' }}>
+        <form onSubmit={handleSubmit} style={{ display: 'grid', gridTemplateColumns: '1fr 2fr auto', gap: 12, marginBottom: 24, alignItems: 'end' }}>
           <input
             placeholder="Title"
             value={form.title}
@@ -100,7 +100,7 @@ export default function NotesModule({ module, onHide, className }: NotesModulePr
         ) : (
           <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 12 }}>
             {notes.map(note => (
-              <li key={note.id} style={{ background: 'var(--color-input-bg)', border: '1px solid var(--color-input-border)', borderRadius: 8, padding: 12, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+              <li key={note.id} style={{ background: 'var(--color-input-bg)', border: '1px solid var(--color-input-border)', borderRadius: 8, padding: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
                 <div>
                   <div style={{ fontWeight: 600, color: 'var(--color-input-text)' }}>{note.title}</div>
                   {note.content && <div style={{ color: 'var(--color-text-secondary, #888)', fontSize: 14 }}>{note.content}</div>}

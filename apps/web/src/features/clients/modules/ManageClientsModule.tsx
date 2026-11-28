@@ -354,7 +354,7 @@ export function ManageClientsModule() {
           )}
           {/* Add Client Modal */}
           {showAddModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
               <div className={
                 `rounded-xl p-8 shadow-2xl w-full max-w-md transition-colors duration-300 bg-[var(--color-login-input-bg)] border border-[var(--color-login-input-border)] text-[var(--color-login-input-text)]`
               }>
@@ -448,7 +448,7 @@ export function ManageClientsModule() {
           )}
           {/* Add Address Modal */}
           {showAddressModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
               <div className={
                 `rounded-xl p-8 shadow-2xl w-full max-w-md transition-colors duration-300 bg-[var(--color-login-input-bg)] border border-[var(--color-login-input-border)] text-[var(--color-login-input-text)]`
               }>
@@ -544,7 +544,7 @@ export function ManageClientsModule() {
           )}
           {/* Delete Confirmation Modal */}
           {showDeleteModal && clientToDelete && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
               <div className={
                 `rounded-xl p-8 shadow-2xl w-full max-w-md transition-colors duration-300 bg-[var(--color-login-input-bg)] border border-[var(--color-login-input-border)] text-[var(--color-login-input-text)]`
               }>
@@ -573,7 +573,7 @@ export function ManageClientsModule() {
           )}
           {/* Module Management Modal */}
           {showModuleModal && moduleModalClient && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
               <div className={`rounded-xl p-8 shadow-2xl w-full max-w-md transition-colors duration-300 bg-[var(--color-login-input-bg)] border border-[var(--color-login-input-border)] text-[var(--color-login-input-text)]`}>
                 <h2 className="text-xl font-bold mb-4">Manage Modules for {moduleModalClient.email}</h2>
                 {modulesLoading ? (
