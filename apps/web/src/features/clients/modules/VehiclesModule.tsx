@@ -122,6 +122,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
   const [saving, setSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [formStep, setFormStep] = useState<"plate" | "files">("plate");
 
   const [form, setForm] = useState({
     name: "",
@@ -375,6 +376,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
         ...fm,
         name: fm.name || `${data.brand || ""} ${modelName} ${data.year || ""}`.trim(),
       }));
+      if (!editingId) setFormStep("files");
     } catch (err: any) {
       setError(err.message || "Plate lookup failed — preencha a FIPE manualmente");
     } finally {
@@ -393,6 +395,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
 
   const resetForm = () => {
     setEditingId(null);
+    setFormStep("plate");
     setForm({ name: "", plate: "", value: "", expenses: "0", notes: "" });
     setFipe({ type: "carros", brand: "", model: "", year: "", code: "", price: "" });
     setPlateInfo(null);
@@ -630,36 +633,66 @@ export default function VehiclesModule({ module, onHide, className }: any) {
                 Editing vehicle — leave FIPE fields empty to keep current values; attach new files to replace existing ones.
               </div>
             )}
-            <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr auto", gap: 12, alignItems: "end" }}>
-              <div>
-                <label style={labelStyle}>Vehicle name / nickname</label>
-                <input style={inputStyle} value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Ex: Civic 2020" />
+            {editingId ? (
+              <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr auto", gap: 12, alignItems: "end" }}>
+                <div>
+                  <label style={labelStyle}>Vehicle name / nickname</label>
+                  <input style={inputStyle} value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Ex: Civic 2020" />
+                </div>
+                <div>
+                  <label style={labelStyle}>Plate</label>
+                  <input
+                    style={inputStyle}
+                    value={form.plate}
+                    onChange={e => setForm(f => ({ ...f, plate: e.target.value.toUpperCase() }))}
+                    onKeyDown={e => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        if (!plateLookupLoading) handlePlateLookup();
+                      }
+                    }}
+                    placeholder="ABC1D23"
+                    maxLength={8}
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={handlePlateLookup}
+                  disabled={plateLookupLoading}
+                  style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid var(--color-input-border)", background: "var(--color-card-bg)", color: "var(--color-text-primary)", fontSize: 13, cursor: "pointer", whiteSpace: "nowrap" }}
+                >
+                  {plateLookupLoading ? "..." : "FIPE por placa"}
+                </button>
               </div>
+            ) : formStep === "plate" ? (
               <div>
                 <label style={labelStyle}>Plate</label>
-                <input
-                  style={inputStyle}
-                  value={form.plate}
-                  onChange={e => setForm(f => ({ ...f, plate: e.target.value.toUpperCase() }))}
-                  onKeyDown={e => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      if (!plateLookupLoading) handlePlateLookup();
-                    }
-                  }}
-                  placeholder="ABC1D23"
-                  maxLength={8}
-                />
+                <div style={{ display: "flex", gap: 8 }}>
+                  <input
+                    style={{ ...inputStyle, flex: 1 }}
+                    value={form.plate}
+                    onChange={e => setForm(f => ({ ...f, plate: e.target.value.toUpperCase() }))}
+                    onKeyDown={e => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        if (!plateLookupLoading) handlePlateLookup();
+                      }
+                    }}
+                    placeholder="ABC1D23"
+                    maxLength={8}
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    onClick={handlePlateLookup}
+                    disabled={plateLookupLoading}
+                    style={{ padding: "8px 16px", borderRadius: 8, border: "none", background: "var(--color-accent)", color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap", opacity: plateLookupLoading ? 0.6 : 1 }}
+                  >
+                    {plateLookupLoading ? "..." : "Buscar FIPE"}
+                  </button>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={handlePlateLookup}
-                disabled={plateLookupLoading}
-                style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid var(--color-input-border)", background: "var(--color-card-bg)", color: "var(--color-text-primary)", fontSize: 13, cursor: "pointer", whiteSpace: "nowrap" }}
-              >
-                {plateLookupLoading ? "..." : "FIPE por placa"}
-              </button>
-            </div>
+            ) : null}
 
             {plateInfo && (
               <div style={{ fontSize: 13, color: "var(--color-text-secondary)", background: "var(--color-input-bg)", border: "1px solid var(--color-input-border)", borderRadius: 8, padding: "8px 12px" }}>
@@ -670,7 +703,9 @@ export default function VehiclesModule({ module, onHide, className }: any) {
               </div>
             )}
 
-            {/* FIPE manual cascade */}
+            {/* FIPE manual cascade — só na edição (no cadastro novo é automático pela placa) */}
+            {editingId && (
+            <>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr) auto", gap: 12, alignItems: "end" }}>
               <div>
                 <label style={labelStyle}>Type {fipeLoading === "cascade" && "…"}</label>
@@ -725,7 +760,17 @@ export default function VehiclesModule({ module, onHide, className }: any) {
                 <input style={inputStyle} value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder="Optional" />
               </div>
             </div>
+            </>
+            )}
 
+            {/* Etapa 2 (ou edição): fotos do veículo */}
+            {(editingId || formStep === "files") && (
+            <>
+            {!editingId && (
+              <div style={{ fontSize: 12, color: "var(--color-text-secondary)" }}>
+                Vehicle found via FIPE — now attach the photos (all optional, you can save without them).
+              </div>
+            )}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }}>
               {(["photo", "document", "laudo"] as const).map(kind => (
                 <div key={kind}>
@@ -744,14 +789,28 @@ export default function VehiclesModule({ module, onHide, className }: any) {
                 </div>
               ))}
             </div>
+            </>
+            )}
 
             <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
               <button type="button" onClick={resetForm} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid var(--color-input-border)", background: "transparent", color: "var(--color-text-primary)", cursor: "pointer" }}>
                 Cancel
               </button>
-              <button type="submit" disabled={saving} style={{ padding: "8px 16px", borderRadius: 8, border: "none", background: "var(--color-accent)", color: "#fff", fontWeight: 600, cursor: "pointer", opacity: saving ? 0.6 : 1 }}>
-                {saving ? "Saving..." : editingId ? "Update vehicle" : "Save vehicle"}
-              </button>
+              {!editingId && formStep === "plate" && (
+                <button type="button" onClick={() => setFormStep("files")} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid var(--color-input-border)", background: "transparent", color: "var(--color-text-primary)", cursor: "pointer" }}>
+                  Continue
+                </button>
+              )}
+              {!editingId && formStep === "files" && (
+                <button type="button" onClick={() => setFormStep("plate")} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid var(--color-input-border)", background: "transparent", color: "var(--color-text-primary)", cursor: "pointer" }}>
+                  Back
+                </button>
+              )}
+              {(editingId || formStep === "files") && (
+                <button type="submit" disabled={saving} style={{ padding: "8px 16px", borderRadius: 8, border: "none", background: "var(--color-accent)", color: "#fff", fontWeight: 600, cursor: "pointer", opacity: saving ? 0.6 : 1 }}>
+                  {saving ? "Saving..." : editingId ? "Update vehicle" : "Save vehicle"}
+                </button>
+              )}
             </div>
           </form>
         )}
