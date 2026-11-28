@@ -766,6 +766,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
             {vehicles.map(v => (
               <li
                 key={v.id}
+                className="vehicle-card"
                 style={{
                   background: "var(--color-input-bg)",
                   border: "1px solid var(--color-input-border)",
@@ -779,12 +780,13 @@ export default function VehiclesModule({ module, onHide, className }: any) {
                 {v.photo_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
+                    className="vehicle-photo"
                     src={signedUrls[v.photo_url] || ""}
                     alt={v.name || "vehicle"}
-                    style={{ width: 96, height: 64, objectFit: "cover", borderRadius: 8, background: "#0003" }}
+                    style={{ width: 96, height: 64, objectFit: "cover", borderRadius: 8, background: "#0003", flexShrink: 0 }}
                   />
                 ) : (
-                  <div style={{ width: 96, height: 64, borderRadius: 8, background: "#0002", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--color-text-secondary)", fontSize: 11 }}>
+                  <div className="vehicle-photo vehicle-photo-placeholder" style={{ width: 96, height: 64, borderRadius: 8, background: "#0002", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--color-text-secondary)", fontSize: 11, flexShrink: 0 }}>
                     No photo
                   </div>
                 )}
@@ -897,7 +899,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
                     );
                   })()}
                 </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 6, flexShrink: 0 }}>
+                <div className="vehicle-actions" style={{ display: "flex", flexDirection: "column", gap: 6, flexShrink: 0 }}>
                   <button
                     type="button"
                     onClick={() => openEdit(v)}

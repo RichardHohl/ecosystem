@@ -49,3 +49,24 @@ body {
   overflow-x: hidden;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
+
+/* VehiclesModule: empilha o card no mobile (foto vira banner, ações em linha) */
+@media (max-width: 640px) {
+  .vehicle-card {
+    flex-direction: column !important;
+  }
+  .vehicle-card .vehicle-photo {
+    width: 100% !important;
+    height: 140px !important;
+  }
+  .vehicle-card .vehicle-photo-placeholder {
+    display: none !important;
+  }
+  .vehicle-card .vehicle-actions {
+    flex-direction: row !important;
+    width: 100%;
+  }
+  .vehicle-card .vehicle-actions > * {
+    flex: 1;
+  }
+}
