@@ -3,6 +3,14 @@ import React, { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase/supabaseClient";
 import { ModuleCard } from "@ecosystem/design-system/components";
 
+interface VehicleExpense {
+  id: string;
+  vehicle_id: string;
+  description: string | null;
+  amount: number;
+  created_at: string;
+}
+
 interface Vehicle {
   id: string;
   client_id: string;
@@ -20,6 +28,7 @@ interface Vehicle {
   value: number | null;
   notes: string | null;
   created_at: string;
+  vehicle_expenses?: VehicleExpense[];
 }
 
 interface FipeOption {
@@ -132,6 +141,8 @@ export default function VehiclesModule({ module, onHide, className }: any) {
   const [files, setFiles] = useState<{ photo?: File; document?: File; laudo?: File }>({});
   const [debtsResult, setDebtsResult] = useState<{ plate: string; data: any } | null>(null);
   const [debtsLoading, setDebtsLoading] = useState<string | null>(null);
+  const [expenseForms, setExpenseForms] = useState<Record<string, { description: string; amount: string }>>({});
+  const [expenseSaving, setExpenseSaving] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -151,7 +162,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
     }
     const { data, error: fetchError } = await supabase
       .from("vehicles")
-      .select("*")
+      .select("*, vehicle_expenses(*)")
       .eq("client_id", user.id)
       .order("created_at", { ascending: false });
     if (fetchError) {
@@ -469,6 +480,38 @@ export default function VehiclesModule({ module, onHide, className }: any) {
     }
   };
 
+  const handleAddExpense = async (v: Vehicle) => {
+    const f = expenseForms[v.id] || { description: "", amount: "" };
+    const amount = parseFloat(f.amount);
+    if (!f.description.trim() || Number.isNaN(amount)) {
+      setError("Expense needs a description and a value");
+      return;
+    }
+    setExpenseSaving(v.id);
+    setError(null);
+    const { error: expErr } = await supabase.from("vehicle_expenses").insert({
+      vehicle_id: v.id,
+      description: f.description.trim(),
+      amount,
+    });
+    if (expErr) {
+      setError(expErr.message);
+    } else {
+      setExpenseForms(prev => ({ ...prev, [v.id]: { description: "", amount: "" } }));
+      fetchVehicles();
+    }
+    setExpenseSaving(null);
+  };
+
+  const handleDeleteExpense = async (expenseId: string) => {
+    const { error: expErr } = await supabase.from("vehicle_expenses").delete().eq("id", expenseId);
+    if (expErr) {
+      setError(expErr.message);
+    } else {
+      fetchVehicles();
+    }
+  };
+
   const handleDelete = async (id: string) => {
     if (!window.confirm("Delete this vehicle?")) return;
     const { error: delErr } = await supabase.from("vehicles").delete().eq("id", id);
@@ -765,6 +808,70 @@ export default function VehiclesModule({ module, onHide, className }: any) {
                     )}
                     {v.notes && <span style={{ color: "var(--color-text-secondary)" }}>{v.notes}</span>}
                   </div>
+
+                  {/* Expense log */}
+                  {(() => {
+                    const items = [...(v.vehicle_expenses || [])].sort(
+                      (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+                    );
+                    const total = items.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+                    const ef = expenseForms[v.id] || { description: "", amount: "" };
+                    return (
+                      <div style={{ marginTop: 10, borderTop: "1px solid var(--color-input-border)", paddingTop: 8 }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                          <span style={{ fontSize: 12, fontWeight: 600, color: "var(--color-text-secondary)" }}>Expenses</span>
+                          <span style={{ fontSize: 12, fontWeight: 600, color: "var(--color-input-text)" }}>{formatBRL(total)}</span>
+                        </div>
+                        {items.length > 0 && (
+                          <ul style={{ listStyle: "none", padding: 0, margin: "0 0 8px", display: "grid", gap: 4 }}>
+                            {items.map(item => (
+                              <li key={item.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, fontSize: 12 }}>
+                                <span style={{ color: "var(--color-input-text)", flex: 1, minWidth: 0 }}>
+                                  {item.description || "—"}
+                                  <span style={{ color: "var(--color-text-secondary)", marginLeft: 6 }}>
+                                    {new Date(item.created_at).toLocaleDateString("pt-BR")}
+                                  </span>
+                                </span>
+                                <span style={{ color: "var(--color-input-text)", fontWeight: 600 }}>{formatBRL(Number(item.amount))}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteExpense(item.id)}
+                                  title="Remove expense"
+                                  style={{ background: "none", border: "none", color: "var(--color-error-text, #e53e3e)", cursor: "pointer", fontSize: 13, padding: "0 2px" }}
+                                >
+                                  ✕
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr auto", gap: 8 }}>
+                          <input
+                            style={{ ...inputStyle, padding: "6px 8px", fontSize: 12 }}
+                            placeholder="What was it? (ex: IPVA, insurance)"
+                            value={ef.description}
+                            onChange={e => setExpenseForms(prev => ({ ...prev, [v.id]: { ...ef, description: e.target.value } }))}
+                          />
+                          <input
+                            style={{ ...inputStyle, padding: "6px 8px", fontSize: 12 }}
+                            type="number"
+                            step="0.01"
+                            placeholder="R$"
+                            value={ef.amount}
+                            onChange={e => setExpenseForms(prev => ({ ...prev, [v.id]: { ...ef, amount: e.target.value } }))}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleAddExpense(v)}
+                            disabled={expenseSaving === v.id}
+                            style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid var(--color-input-border)", background: "transparent", color: "var(--color-text-primary)", fontSize: 12, cursor: "pointer", whiteSpace: "nowrap" }}
+                          >
+                            {expenseSaving === v.id ? "..." : "+ Add"}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 6, flexShrink: 0 }}>
                   <button
