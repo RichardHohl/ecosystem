@@ -302,7 +302,7 @@ export default function ManageClientsPage() {
         
         {/* Add Client Modal */}
         {showAddModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
             <div className={
               "rounded-xl p-8 shadow-2xl w-full max-w-md transition-colors duration-300 bg-[var(--color-login-input-bg)] border border-[var(--color-login-input-border)] text-[var(--color-login-input-text)]"
             }>
@@ -397,7 +397,7 @@ export default function ManageClientsPage() {
 
         {/* Add Address Modal */}
         {showAddressModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
             <div className={
               "rounded-xl p-8 shadow-2xl w-full max-w-md transition-colors duration-300 bg-[var(--color-login-input-bg)] border border-[var(--color-login-input-border)] text-[var(--color-login-input-text)]"
             }>

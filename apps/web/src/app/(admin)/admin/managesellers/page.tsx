@@ -86,7 +86,7 @@ export default function ManageSellersPage() {
       <div className="relative z-10 flex flex-col min-h-screen w-full">
         {/* Top Bar (copied from dashboard) */}
         <header
-          className="w-full flex items-center justify-between px-6 py-4 shadow-md z-10"
+          className="w-full flex items-center justify-between flex-wrap gap-y-2 px-4 sm:px-6 py-4 shadow-md z-10"
           style={{
             background: themed('rgba(255,255,255,0.8)', 'rgba(10,10,10,0.95)'),
             borderBottom: themed('1px solid #e5e7eb', '1px solid #374151'),
@@ -97,7 +97,7 @@ export default function ManageSellersPage() {
             <span className="text-2xl">🧩</span>
             <span className="font-bold text-lg tracking-tight text-blue-600 dark:text-blue-400">Modular Platform</span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4 flex-wrap justify-end">
             <Button
               type="button"
               aria-label="Toggle dark mode"
@@ -134,6 +134,7 @@ export default function ManageSellersPage() {
               onClick={() => setShowAddModal(true)}
             >Add Seller</Button>
           </div>
+          <div className="overflow-x-auto w-full">
           <table className="w-full text-left">
             <thead>
               <tr>
@@ -169,8 +170,9 @@ export default function ManageSellersPage() {
               ))}
             </tbody>
           </table>
+          </div>
           {showAddModal && (
-            <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+            <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 p-4">
               {/* Purple glow behind modal */}
               <div
                 style={{

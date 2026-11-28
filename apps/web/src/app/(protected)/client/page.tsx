@@ -89,18 +89,18 @@ export default function ClientDashboard() {
       <header className="w-full bg-[var(--color-card-bg)] border-b border-[var(--color-input-border)] sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <div className="flex items-center">
+            <div className="flex items-center min-w-0">
               <Image 
                 src="/assets/images/logo.png" 
                 alt="Ecosystem Logo" 
                 width={32} 
                 height={32}
-                className="h-8 w-auto"
+                className="h-8 w-auto flex-shrink-0"
                 priority
               />
-              <h1 className="ml-3 text-lg font-semibold text-[var(--color-text-primary)]">Client Dashboard</h1>
+              <h1 className="ml-3 text-lg font-semibold text-[var(--color-text-primary)] truncate">Client Dashboard</h1>
             </div>
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center flex-wrap justify-end gap-y-2 gap-x-3">
               {hiddenModules.size > 0 && (
                 <button
                   onClick={() => setHiddenModules(new Set())}

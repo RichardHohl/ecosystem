@@ -246,7 +246,7 @@ export default function ProductCatalogModule({ clientId }: ProductCatalogModuleP
   return (
     <ModuleCard title="Product Catalog">
       {/* WhatsApp field */}
-      <div style={{ padding: '0 24px', marginBottom: 16 }}>
+      <div style={{ padding: '0 clamp(8px, 3vw, 24px)', marginBottom: 16 }}>
         <form onSubmit={e => { e.preventDefault(); handlePhoneSave(); }} className="flex flex-col md:flex-row items-start md:items-end gap-2 mb-4">
           <label className="font-semibold text-base text-neutral-700 dark:text-neutral-200">WhatsApp do Cliente:</label>
           <input
@@ -263,7 +263,7 @@ export default function ProductCatalogModule({ clientId }: ProductCatalogModuleP
         {phoneError && <div className="text-red-500 text-sm mb-2">{phoneError}</div>}
       </div>
       {/* Share Order Link Section */}
-      <div style={{ padding: '0 24px', marginBottom: 16 }}>
+      <div style={{ padding: '0 clamp(8px, 3vw, 24px)', marginBottom: 16 }}>
         <div className="flex flex-col md:flex-row items-end gap-2 mb-2">
           <div className="flex flex-col">
             <label className="font-semibold text-base text-neutral-700 dark:text-neutral-200 mb-1">WhatsApp para link público (opcional):</label>
@@ -295,8 +295,8 @@ export default function ProductCatalogModule({ clientId }: ProductCatalogModuleP
         )}
       </div>
       {/* Header and styles unified in ModuleCard */}
-      <div style={{ padding: '0 24px' }}>
-          <form style={{ marginBottom: 24, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }} onSubmit={handleFormSubmit}>
+      <div style={{ padding: '0 clamp(8px, 3vw, 24px)' }}>
+          <form style={{ marginBottom: 24, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }} onSubmit={handleFormSubmit}>
             <input name="name" style={{ background: "var(--color-input-bg)", border: "1px solid var(--color-input-border)", color: "var(--color-input-text)", borderRadius: 8, padding: 8, fontSize: 15, outline: 'none' }} placeholder="Product name" value={form.name} onChange={handleFormChange} required />
             <input name="category" style={{ background: "var(--color-input-bg)", border: "1px solid var(--color-input-border)", color: "var(--color-input-text)", borderRadius: 8, padding: 8, fontSize: 15, outline: 'none' }} placeholder="Category" value={form.category} onChange={handleFormChange} required />
             <input name="price" style={{ background: "var(--color-input-bg)", border: "1px solid var(--color-input-border)", color: "var(--color-input-text)", borderRadius: 8, padding: 8, fontSize: 15, outline: 'none' }} placeholder="Price" type="number" min="0" step="0.01" value={form.price} onChange={handleFormChange} required />
