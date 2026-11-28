@@ -815,8 +815,8 @@ export default function VehiclesModule({ module, onHide, className }: any) {
           </form>
         )}
 
-        {/* List */}
-        {loading ? (
+        {/* List — escondida enquanto o formulário está aberto */}
+        {!showForm && (loading ? (
           <div style={{ color: "var(--color-text-secondary)" }}>Loading vehicles...</div>
         ) : vehicles.length === 0 ? (
           <div style={{ color: "var(--color-text-secondary)" }}>No vehicles registered yet.</div>
@@ -987,7 +987,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
               </li>
             ))}
           </ul>
-        )}
+        ))}
 
         {/* Debts result modal */}
         {debtsResult && (
