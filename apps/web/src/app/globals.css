@@ -70,3 +70,23 @@ body {
     flex: 1;
   }
 }
+
+/* Mesmas regras quando o aparelho é detectado como mobile via User-Agent
+   (cobre celular/tablet em telas largas, ex.: deitado ou foldable) */
+html.device-mobile .vehicle-card {
+  flex-direction: column !important;
+}
+html.device-mobile .vehicle-card .vehicle-photo {
+  width: 100% !important;
+  height: 140px !important;
+}
+html.device-mobile .vehicle-card .vehicle-photo-placeholder {
+  display: none !important;
+}
+html.device-mobile .vehicle-card .vehicle-actions {
+  flex-direction: row !important;
+  width: 100%;
+}
+html.device-mobile .vehicle-card .vehicle-actions > * {
+  flex: 1;
+}

@@ -21,6 +21,23 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function () {
+                var ua = navigator.userAgent || navigator.vendor || '';
+                var isMobileDevice =
+                  /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua) ||
+                  (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+                if (isMobileDevice || window.innerWidth < 640) {
+                  document.documentElement.classList.add('device-mobile');
+                }
+              })();
+            `,
+          }}
+        />
+      </head>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`} style={{ background: 'radial-gradient(ellipse at center, #1a1a1a 0%, #0a0a0a 100%)' }}>
         <AppProviders>
           {children}
