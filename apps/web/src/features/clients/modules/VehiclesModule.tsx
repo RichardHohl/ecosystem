@@ -630,7 +630,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
                 Editing vehicle — leave FIPE fields empty to keep current values; attach new files to replace existing ones.
               </div>
             )}
-            <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr auto", gap: 12, alignItems: "end" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12, alignItems: "end" }}>
               <div>
                 <label style={labelStyle}>Vehicle name / nickname</label>
                 <input style={inputStyle} value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Ex: Civic 2020" />
@@ -671,7 +671,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
             )}
 
             {/* FIPE manual cascade */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr) auto", gap: 12, alignItems: "end" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 12, alignItems: "end" }}>
               <div>
                 <label style={labelStyle}>Type {fipeLoading === "cascade" && "…"}</label>
                 <select
@@ -711,7 +711,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
               </div>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 12 }}>
               <div>
                 <label style={labelStyle}>Purchase value (R$)</label>
                 <input style={inputStyle} type="number" step="0.01" value={form.value} onChange={e => setForm(f => ({ ...f, value: e.target.value }))} placeholder="0,00" />
@@ -726,7 +726,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
               </div>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 }}>
               {(["photo", "document", "laudo"] as const).map(kind => (
                 <div key={kind}>
                   <label style={labelStyle}>{kind === "laudo" ? "Laudo cautelar" : kind === "document" ? "Document" : "Photo"}</label>
@@ -772,6 +772,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
                   borderRadius: 12,
                   padding: 14,
                   display: "flex",
+                  flexWrap: "wrap",
                   gap: 14,
                   alignItems: "flex-start",
                 }}
@@ -869,7 +870,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
                             ))}
                           </ul>
                         )}
-                        <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr auto", gap: 8 }}>
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 8 }}>
                           <input
                             style={{ ...inputStyle, padding: "6px 8px", fontSize: 12 }}
                             placeholder="What was it? (ex: IPVA, insurance)"
