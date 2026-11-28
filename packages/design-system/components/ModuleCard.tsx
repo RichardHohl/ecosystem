@@ -91,7 +91,7 @@ export function ModuleCard({
       
       {/* Content */}
       {!minimized && (
-        <div className={`p-4 sm:p-6 w-full overflow-x-auto ${contentClassName}`}>
+        <div className={`p-3 sm:p-6 w-full overflow-x-auto ${contentClassName}`}>
           <div className="min-w-0">
             {children}
           </div>
