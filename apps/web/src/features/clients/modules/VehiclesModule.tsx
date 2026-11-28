@@ -458,6 +458,17 @@ export default function VehiclesModule({ module, onHide, className }: any) {
           .single();
         if (insertError) throw insertError;
         vehicleId = inserted.id;
+
+        // Despesa inicial vira o primeiro item do log de despesas
+        const initialExpenses = form.expenses ? parseFloat(form.expenses) : 0;
+        if (initialExpenses) {
+          const { error: initExpErr } = await supabase.from("vehicle_expenses").insert({
+            vehicle_id: inserted.id,
+            description: "Despesas iniciais",
+            amount: initialExpenses,
+          });
+          if (initExpErr) throw initExpErr;
+        }
       }
 
       // Upload dos arquivos (se houver) — substitui o arquivo anterior do mesmo tipo
@@ -699,7 +710,7 @@ export default function VehiclesModule({ module, onHide, className }: any) {
                 <input style={inputStyle} type="number" step="0.01" value={form.value} onChange={e => setForm(f => ({ ...f, value: e.target.value }))} placeholder="0,00" />
               </div>
               <div>
-                <label style={labelStyle}>Expenses (R$)</label>
+                <label style={labelStyle}>Initial expenses (R$)</label>
                 <input style={inputStyle} type="number" step="0.01" value={form.expenses} onChange={e => setForm(f => ({ ...f, expenses: e.target.value }))} placeholder="0,00" />
               </div>
               <div>
@@ -785,7 +796,6 @@ export default function VehiclesModule({ module, onHide, className }: any) {
                   </div>
                   <div style={{ fontSize: 13, marginTop: 6, display: "flex", gap: 16, flexWrap: "wrap" }}>
                     <span>FIPE: <strong>{formatBRL(v.fipe_price)}</strong></span>
-                    <span>Expenses: <strong>{formatBRL(v.expenses)}</strong></span>
                     {v.fipe_code && <span style={{ color: "var(--color-text-secondary)" }}>Code {v.fipe_code}</span>}
                   </div>
                   <div style={{ display: "flex", gap: 10, marginTop: 8, fontSize: 12, flexWrap: "wrap" }}>
